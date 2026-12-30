@@ -63,7 +63,7 @@
     <!-- Top Utility Bar -->
     <div class="w-full max-w-sm flex items-center justify-between mb-3">
       <div class="px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-eggshell-300 dark:border-slate-800 flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 shadow-sm">
-        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+        <span id="auth-cloud-dot" class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
         <span id="auth-cloud-text">Connecting...</span>
       </div>
       <div class="flex items-center gap-1.5">
@@ -115,6 +115,10 @@
           <label id="lbl-invite" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1"></label>
           <input id="auth-invite" type="text" class="w-full px-3 py-2 rounded-xl bg-eggshell-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono uppercase focus:outline-none focus:ring-2 focus:ring-yolk-500" />
         </div>
+        <label class="flex items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400 cursor-pointer pt-0.5">
+          <input id="auth-remember" type="checkbox" checked class="rounded accent-yolk-500" />
+          <span id="lbl-remember">Stay signed in on this laptop</span>
+        </label>
         <button id="auth-submit-btn" type="submit" class="w-full py-2.5 rounded-xl bg-yolk-500 hover:bg-yolk-600 text-white font-semibold text-xs shadow-sm snappy flex items-center justify-center gap-1.5"></button>
       </form>
 
@@ -134,14 +138,17 @@
     <!-- Sticky Compact Top Header (h-12) -->
     <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-eggshell-300/80 dark:border-slate-800">
       <div class="max-w-[1440px] mx-auto px-3 h-12 flex items-center justify-between gap-2">
-        <!-- Left: Brand -->
+        <!-- Left: Brand + Real Sync Badge -->
         <div class="flex items-center gap-2 shrink-0">
           <svg class="w-6 h-6" viewBox="0 0 64 64" fill="none">
             <path d="M32 8C21 8 14 23 14 36C14 47.0457 22.0589 54 32 54C41.9411 54 50 47.0457 50 36C50 23 43 8 32 8Z" fill="#FEF3C7" stroke="#D97706" stroke-width="3"/>
             <circle cx="32" cy="36" r="10" fill="#F59E0B"/>
           </svg>
           <span class="font-extrabold text-sm tracking-tight text-slate-900 dark:text-white">EggLife</span>
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500" title="Live Cloud Sync"></span>
+          <span id="header-sync-pill" class="hidden sm:inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-500/20">
+            <span id="header-sync-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+            <span id="header-sync-text">Synced</span>
+          </span>
         </div>
 
         <!-- Center: Strictly 3 Compact Horizontal Pill Tabs -->
@@ -154,6 +161,7 @@
             <span id="header-streak-text">🔥 1d</span>
           </div>
           <button id="header-members-btn" class="hidden px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-500/15 hover:bg-amber-100 dark:hover:bg-amber-500/25 border border-amber-200/80 dark:border-amber-500/30 text-yolk-600 dark:text-yolk-400 text-[11px] font-bold snappy flex items-center gap-1"></button>
+          <button id="header-tools-btn" title="Backup, Export & Shortcuts (?)" class="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-eggshell-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 snappy"></button>
           <button id="header-install-btn" title="Laptop App Mode" class="px-2 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-500/15 hover:bg-indigo-100 dark:hover:bg-indigo-500/25 border border-indigo-200/80 dark:border-indigo-500/30 text-indigo-700 dark:text-indigo-300 text-[11px] font-bold snappy flex items-center gap-1"></button>
           <button id="header-lang-btn" class="px-2 py-1 rounded-lg bg-eggshell-100 dark:bg-slate-800 hover:bg-eggshell-200 dark:hover:bg-slate-700 text-[11px] font-bold text-slate-700 dark:text-slate-200 snappy">EN | vi</button>
           <button id="header-privacy-btn" title="Privacy Mode (Shift+P)" class="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-eggshell-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 snappy"></button>
@@ -185,7 +193,7 @@
     import { getFirestore, collection, doc, getDoc, getDocs, setDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     // =========================================================================
-    // 1. FIREBASE CONFIGURATION (CONNECTED TO egglife-29032 FOR LIVE HOSTING)
+    // 1. FIREBASE CONFIGURATION (CONNECTED TO egglife-29032 — FREE SPARK PLAN)
     // =========================================================================
     const MANUAL_FIREBASE_CONFIG = {
       apiKey: "AIzaSyAul1BjkPrFMc74wd_rH-HZgOZRa2AAPUU",
@@ -209,11 +217,15 @@
     let fbReady = false;
     let fbUser = null;
 
-    // Firestore collection/document references (Rule 1 compliant)
     const accountsCol = () => collection(db, 'artifacts', appId, 'public', 'data', 'egglife_accounts');
     const accountDoc = (id) => doc(db, 'artifacts', appId, 'public', 'data', 'egglife_accounts', id);
     const vaultDoc = (id) => doc(db, 'artifacts', appId, 'public', 'data', 'egglife_vaults', id);
     const sharedDoc = () => doc(db, 'artifacts', appId, 'public', 'data', 'egglife_shared', 'hub');
+
+    const PREFS_KEY = 'egglife_prefs_v5';
+    const SESSION_KEY = 'egglife_session_v5';
+    const SHARED_CACHE_KEY = 'egglife_shared_cache_v5';
+    const vaultCacheKey = (id) => `egglife_vault_cache_v5_${id}`;
 
     // =========================================================================
     // 2. INLINE ZERO-OVERHEAD SVG ICONS
@@ -234,11 +246,13 @@
       pencil: '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
       trash: '<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
       x: '<path d="M18 6L6 18M6 6l12 12"/>',
-      flame: '<path d="M12 2c.5 3.5-2 5.5-2 8.5a4 4 0 0 0 8 0c0-3.5-2.5-6-6-8.5z"/><path d="M8.5 14.5A3.5 3.5 0 0 0 12 18a3.5 3.5 0 0 0 3.5-3.5"/>',
       crown: '<path d="M2 18h20L20 7l-5 4-3-6-3 6-5-4-2 11z"/>',
       chevL: '<path d="M15 18l-6-6 6-6"/>',
       chevR: '<path d="M9 18l6-6-6-6"/>',
-      monitor: '<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>'
+      monitor: '<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',
+      repeat: '<polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>',
+      download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
+      layers: '<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>'
     };
     const ico = (name, cls = 'w-3.5 h-3.5') =>
       `<svg class="${cls} shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${SVG_PATHS[name] || ''}</svg>`;
@@ -250,7 +264,10 @@
       en: {
         cloudConnecting: 'Connecting...',
         cloudReady: 'Live Cloud Sync Ready',
-        cloudError: 'Cloud offline — check network',
+        cloudError: 'Offline — local cache active',
+        syncSynced: 'Synced',
+        syncSyncing: 'Syncing...',
+        syncOffline: 'Offline',
         signIn: 'Sign In',
         requestJoin: 'Request to Join',
         fullName: 'Full Name',
@@ -263,6 +280,7 @@
         reasonPh: 'e.g., Study partner / family',
         inviteCodeLbl: 'Room Invite Code',
         inviteCodePh: 'Optional (if Admin set one)',
+        rememberMe: 'Stay signed in on this laptop',
         signInBtn: 'Sign In to Hub',
         requestBtn: 'Submit Join Request',
         orQuick: 'instant demo',
@@ -283,10 +301,18 @@
         viewMonth: 'Month',
         todayBtn: 'Today',
         addTask: 'Task',
+        routinesBtn: 'Routines',
+        routinesModalTitle: 'Daily Routine Templates',
+        saveTodayRoutine: 'Save Selected Day as Routine',
+        routineNamePh: 'Routine name (e.g., Study Weekday)',
+        applyRoutine: 'Apply to Day',
+        noRoutines: 'No routines saved yet. Schedule a day, then save it as a 1-click template.',
+        routineApplied: 'Routine applied to',
         noTasksDay: 'No tasks scheduled for this day.',
         heatmapTitle: 'Monthly Active Heatmap',
         activeDays6h: '6h+ Active Days',
         pomoTitle: 'Pomodoro Focus',
+        pomoSubjectPh: 'What are you studying / working on?',
         pomoFocus: '25m Focus',
         pomoShort: '5m Short',
         pomoLong: '15m Long',
@@ -294,7 +320,8 @@
         pause: 'Pause',
         reset: 'Reset',
         sessionsDone: 'done',
-        autoLogStudy: 'Auto-log to Shared Study',
+        autoLogStudy: 'Auto-log to Shared Study Room',
+        autoLog24h: 'Auto-log to 24h Bar & Heatmap',
         studyRoomTitle: 'Shared Study Room',
         logStudy: 'Log Study',
         noStudyLogs: 'No study sessions logged yet.',
@@ -307,6 +334,13 @@
         savingsRate: 'Savings Rate',
         addTx: 'Transaction',
         setBudget: 'Budget',
+        recurringBtn: 'Recurring',
+        recurringTitle: 'Recurring Monthly Items',
+        applyRecurringBtn: 'Apply All to',
+        noRecurring: 'No recurring items yet (e.g., rent, allowance, internet).',
+        recurringApplied: 'Added recurring items:',
+        recurringAlready: 'All recurring items already applied for this month.',
+        cashflow6m: '6-Month Cashflow Trend',
         expenseBreakdown: 'Expense Breakdown',
         monthlyBudgets: 'Monthly Budgets',
         noBudgets: 'No category budgets set yet.',
@@ -328,6 +362,13 @@
         milestonesLbl: 'Milestones',
         moneyCountLbl: 'Money Count',
         addAmountPh: '+ Amount',
+        toolsModalTitle: 'Backup, Export & Shortcuts',
+        exportSection: 'Export & Backup (Private Vault)',
+        exportJsonBtn: 'Backup JSON',
+        importJsonBtn: 'Restore JSON',
+        exportTxCsvBtn: 'Transactions CSV',
+        exportTasksCsvBtn: 'Tasks CSV',
+        shortcutsSection: 'Laptop Keyboard Shortcuts',
         membersModalTitle: 'Admin Member Access',
         slotsUsed: 'Approved',
         simRequest: 'Simulate Request',
@@ -345,6 +386,7 @@
         revoke: 'Revoke',
         owner: 'Admin',
         save: 'Save',
+        add: 'Add',
         titleLbl: 'Title',
         dateLbl: 'Date',
         startLbl: 'Start',
@@ -354,6 +396,7 @@
         typeLbl: 'Type',
         amountLbl: 'Amount',
         noteLbl: 'Note',
+        dayOfMonthLbl: 'Day of Month',
         goalModeLbl: 'Goal Tracking Mode',
         modeMoney: 'Money Count',
         modeMilestones: 'Milestones',
@@ -361,7 +404,6 @@
         targetAmountLbl: 'Target Money',
         savedAmountLbl: 'Current Saved',
         milestonesLinesLbl: 'Milestones (one per line)',
-        scopeLbl: 'Scope',
         errGmail: 'Please use a valid @gmail.com address.',
         errExists: 'Account already exists. Please Sign In.',
         errNotFound: 'No account found. Use "Request to Join".',
@@ -380,12 +422,17 @@
         msgDenied: 'Request denied.',
         msgRevoked: 'Member access revoked.',
         msgPomoDone: 'Pomodoro complete!',
-        msgSignedOut: 'Locked & signed out.'
+        msgSignedOut: 'Locked & signed out.',
+        msgRestored: 'Vault restored from JSON backup!',
+        msgInvalidBackup: 'Invalid backup JSON file.'
       },
       vi: {
         cloudConnecting: 'Đang kết nối...',
         cloudReady: 'Đồng bộ đám mây sẵn sàng',
-        cloudError: 'Mất kết nối — kiểm tra mạng',
+        cloudError: 'Ngoại tuyến — đang dùng bộ nhớ đệm',
+        syncSynced: 'Đã đồng bộ',
+        syncSyncing: 'Đang lưu...',
+        syncOffline: 'Ngoại tuyến',
         signIn: 'Đăng Nhập',
         requestJoin: 'Xin Tham Gia',
         fullName: 'Họ và tên',
@@ -398,6 +445,7 @@
         reasonPh: 'VD: Bạn học chung / người thân',
         inviteCodeLbl: 'Mã mời phòng (Invite Code)',
         inviteCodePh: 'Tùy chọn (nếu Admin có cài)',
+        rememberMe: 'Giữ đăng nhập trên máy này',
         signInBtn: 'Đăng nhập Hub',
         requestBtn: 'Gửi yêu cầu',
         orQuick: 'dùng thử nhanh',
@@ -418,10 +466,18 @@
         viewMonth: 'Tháng',
         todayBtn: 'Hôm nay',
         addTask: 'Việc mới',
+        routinesBtn: 'Lịch mẫu',
+        routinesModalTitle: 'Mẫu Lịch Trình Hàng Ngày',
+        saveTodayRoutine: 'Lưu ngày đang chọn làm mẫu',
+        routineNamePh: 'Tên mẫu (VD: Ngày đi học / Ôn thi)',
+        applyRoutine: 'Áp dụng',
+        noRoutines: 'Chưa có lịch mẫu. Hãy tạo lịch trong ngày rồi lưu làm mẫu 1-click.',
+        routineApplied: 'Đã áp dụng mẫu cho ngày',
         noTasksDay: 'Chưa có lịch trình cho ngày này.',
         heatmapTitle: 'Bản Đồ Nhiệt Hoạt Động Tháng',
         activeDays6h: 'Ngày đạt 6h+',
         pomoTitle: 'Đồng Hồ Pomodoro',
+        pomoSubjectPh: 'Bạn đang học hoặc làm gì?',
         pomoFocus: '25p Tập trung',
         pomoShort: '5p Nghỉ ngắn',
         pomoLong: '15p Nghỉ dài',
@@ -430,6 +486,7 @@
         reset: 'Đặt lại',
         sessionsDone: 'phiên',
         autoLogStudy: 'Tự ghi vào Phòng Học Chung',
+        autoLog24h: 'Tự cộng vào Thanh 24h & Heatmap',
         studyRoomTitle: 'Phòng Học Chung',
         logStudy: 'Ghi giờ học',
         noStudyLogs: 'Chưa có phiên học nào.',
@@ -442,6 +499,13 @@
         savingsRate: 'Tỉ lệ tiết kiệm',
         addTx: 'Giao dịch',
         setBudget: 'Ngân sách',
+        recurringBtn: 'Định kỳ',
+        recurringTitle: 'Khoản Thu/Chi Định Kỳ Tháng',
+        applyRecurringBtn: 'Áp dụng cho',
+        noRecurring: 'Chưa có khoản định kỳ (VD: tiền nhà, trợ cấp, mạng).',
+        recurringApplied: 'Đã thêm khoản định kỳ:',
+        recurringAlready: 'Tất cả khoản định kỳ đã có trong tháng này.',
+        cashflow6m: 'Dòng Tiền 6 Tháng Gần Nhất',
         expenseBreakdown: 'Cơ cấu chi tiêu',
         monthlyBudgets: 'Ngân sách tháng',
         noBudgets: 'Chưa đặt ngân sách danh mục.',
@@ -463,6 +527,13 @@
         milestonesLbl: 'Cột mốc',
         moneyCountLbl: 'Đếm tiền',
         addAmountPh: '+ Số tiền',
+        toolsModalTitle: 'Sao Lưu, Xuất File & Phím Tắt',
+        exportSection: 'Sao Lưu & Xuất Dữ Liệu (Cá nhân)',
+        exportJsonBtn: 'Tải Backup JSON',
+        importJsonBtn: 'Khôi Phục JSON',
+        exportTxCsvBtn: 'Xuất Giao Dịch CSV',
+        exportTasksCsvBtn: 'Xuất Lịch Trình CSV',
+        shortcutsSection: 'Phím Tắt Laptop',
         membersModalTitle: 'Quản Lý Thành Viên (Admin)',
         slotsUsed: 'Đã duyệt',
         simRequest: 'Giả lập yêu cầu',
@@ -480,6 +551,7 @@
         revoke: 'Thu hồi',
         owner: 'Admin',
         save: 'Lưu lại',
+        add: 'Thêm',
         titleLbl: 'Tiêu đề',
         dateLbl: 'Ngày',
         startLbl: 'Bắt đầu',
@@ -489,6 +561,7 @@
         typeLbl: 'Loại',
         amountLbl: 'Số tiền',
         noteLbl: 'Ghi chú',
+        dayOfMonthLbl: 'Ngày trong tháng',
         goalModeLbl: 'Chế độ theo dõi',
         modeMoney: 'Đếm tiền (Money Count)',
         modeMilestones: 'Cột mốc (Milestones)',
@@ -496,7 +569,6 @@
         targetAmountLbl: 'Số tiền mục tiêu',
         savedAmountLbl: 'Đã tích lũy',
         milestonesLinesLbl: 'Cột mốc (mỗi dòng 1 mục)',
-        scopeLbl: 'Phạm vi',
         errGmail: 'Vui lòng dùng địa chỉ @gmail.com hợp lệ.',
         errExists: 'Tài khoản đã tồn tại. Hãy Đăng nhập.',
         errNotFound: 'Không tìm thấy tài khoản. Hãy chọn "Xin Tham Gia".',
@@ -515,7 +587,9 @@
         msgDenied: 'Đã từ chối yêu cầu.',
         msgRevoked: 'Đã thu hồi quyền truy cập.',
         msgPomoDone: 'Hoàn thành phiên Pomodoro!',
-        msgSignedOut: 'Đã khóa & đăng xuất.'
+        msgSignedOut: 'Đã khóa & đăng xuất.',
+        msgRestored: 'Đã khôi phục dữ liệu từ file JSON!',
+        msgInvalidBackup: 'File sao lưu JSON không hợp lệ.'
       }
     };
 
@@ -539,19 +613,28 @@
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     };
 
+    const loadSavedPrefs = () => {
+      try { return JSON.parse(localStorage.getItem(PREFS_KEY) || '{}'); } catch { return {}; }
+    };
+    const savedPrefs = loadSavedPrefs();
+
     const state = {
-      lang: 'en',
-      darkMode: false,
-      privacyMode: false,
+      lang: savedPrefs.lang === 'vi' ? 'vi' : 'en',
+      darkMode: !!savedPrefs.darkMode,
+      privacyMode: !!savedPrefs.privacyMode,
+      syncStatus: navigator.onLine ? 'synced' : 'offline', // 'synced' | 'syncing' | 'offline'
+      pendingWrites: 0,
       account: null, // { accountId, email, displayName, role, isDemo }
-      activeTab: 'time', // 'time' | 'money' | 'goal'
-      timeView: 'day', // 'day' | 'week' | 'month'
+      activeTab: 'time',
+      timeView: 'day',
       selectedDate: todayStr(),
       tasks: [],
       transactions: [],
       budgets: {},
       privateGoals: [],
-      settings: { currency: 'USD', focusSessions: 0, autoLogStudy: true },
+      routines: [],
+      recurringMoney: [],
+      settings: { currency: 'USD', focusSessions: 0, autoLogStudy: true, autoLog24h: true, pomoSubject: '' },
       sharedStudyLogs: [],
       sharedGoals: [],
       adminGoals: [],
@@ -565,6 +648,7 @@
       heartbeatId: null,
       unsubs: [],
       membersModalOpen: false,
+      modalOpen: false,
       deferredInstallPrompt: null
     };
 
@@ -572,8 +656,95 @@
     const formatMaxCap = () => (getMaxAccounts() === 0 ? '∞' : String(getMaxAccounts()));
     const t = (k) => (I18N[state.lang] && I18N[state.lang][k]) || I18N.en[k] || k;
 
+    function savePrefs() {
+      try {
+        localStorage.setItem(PREFS_KEY, JSON.stringify({
+          lang: state.lang,
+          darkMode: state.darkMode,
+          privacyMode: state.privacyMode
+        }));
+      } catch (e) {}
+    }
+
+    function saveVaultCache() {
+      if (!state.account) return;
+      try {
+        localStorage.setItem(vaultCacheKey(state.account.accountId), JSON.stringify({
+          tasks: state.tasks,
+          transactions: state.transactions,
+          budgets: state.budgets,
+          privateGoals: state.privateGoals,
+          routines: state.routines,
+          recurringMoney: state.recurringMoney,
+          settings: state.settings
+        }));
+      } catch (e) {}
+    }
+
+    function loadVaultCache(accountId) {
+      try {
+        const raw = localStorage.getItem(vaultCacheKey(accountId));
+        if (!raw) return;
+        const d = JSON.parse(raw);
+        if (Array.isArray(d.tasks)) state.tasks = d.tasks;
+        if (Array.isArray(d.transactions)) state.transactions = d.transactions;
+        if (d.budgets && typeof d.budgets === 'object') state.budgets = d.budgets;
+        if (Array.isArray(d.privateGoals)) state.privateGoals = d.privateGoals;
+        if (Array.isArray(d.routines)) state.routines = d.routines;
+        if (Array.isArray(d.recurringMoney)) state.recurringMoney = d.recurringMoney;
+        if (d.settings) state.settings = { ...state.settings, ...d.settings };
+      } catch (e) {}
+    }
+
+    function saveSharedCache() {
+      try {
+        localStorage.setItem(SHARED_CACHE_KEY, JSON.stringify({
+          sharedStudyLogs: state.sharedStudyLogs,
+          sharedGoals: state.sharedGoals,
+          adminGoals: state.adminGoals,
+          hubConfig: state.hubConfig
+        }));
+      } catch (e) {}
+    }
+
+    function loadSharedCache() {
+      try {
+        const raw = localStorage.getItem(SHARED_CACHE_KEY);
+        if (!raw) return;
+        const d = JSON.parse(raw);
+        if (Array.isArray(d.sharedStudyLogs)) state.sharedStudyLogs = d.sharedStudyLogs;
+        if (Array.isArray(d.sharedGoals)) state.sharedGoals = d.sharedGoals;
+        if (Array.isArray(d.adminGoals)) state.adminGoals = d.adminGoals;
+        if (d.hubConfig) state.hubConfig = { ...state.hubConfig, ...d.hubConfig };
+      } catch (e) {}
+    }
+
+    function updateSyncBadge(status = null) {
+      if (status) state.syncStatus = status;
+      const pill = document.getElementById('header-sync-pill');
+      const dot = document.getElementById('header-sync-dot');
+      const txt = document.getElementById('header-sync-text');
+      if (!pill || !dot || !txt) return;
+      if (!navigator.onLine || state.syncStatus === 'offline') {
+        pill.className = 'hidden sm:inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-200/70 dark:border-rose-500/20';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-rose-500';
+        txt.textContent = t('syncOffline');
+      } else if (state.syncStatus === 'syncing') {
+        pill.className = 'hidden sm:inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-200/70 dark:border-amber-500/20';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse';
+        txt.textContent = t('syncSyncing');
+      } else {
+        pill.className = 'hidden sm:inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-500/20';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500';
+        txt.textContent = t('syncSynced');
+      }
+    }
+
+    window.addEventListener('online', () => updateSyncBadge('synced'));
+    window.addEventListener('offline', () => updateSyncBadge('offline'));
+
     // =========================================================================
-    // 5. UTILITIES (CRYPTO, DATES, FORMATTING, CHIME, TOASTS)
+    // 5. UTILITIES (CRYPTO, DATES, FORMATTING, CHIME, TOASTS, DOWNLOADS)
     // =========================================================================
     async function sha256Hex(str) {
       const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
@@ -699,11 +870,29 @@
       setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 180); }, 2600);
     }
 
+    function downloadFile(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function toCsvCell(val) {
+      const s = String(val ?? '');
+      return `"${s.replace(/"/g, '""')}"`;
+    }
+
     // =========================================================================
-    // 6. FIREBASE SYNC & PRESENCE HEARTBEAT
+    // 6. FIREBASE SYNC (OPTIMISTIC UI + CACHE + TARGETED PRESENCE UPDATES)
     // =========================================================================
     async function initFirebase() {
       const badge = document.getElementById('auth-cloud-text');
+      const dot = document.getElementById('auth-cloud-dot');
       try {
         if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
           fbUser = (await signInWithCustomToken(auth, __initial_auth_token)).user;
@@ -711,6 +900,7 @@
           fbUser = (await signInAnonymously(auth)).user;
         }
         fbReady = true;
+        if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500';
         try {
           const sh = await getDoc(sharedDoc());
           if (sh.exists() && sh.data().hubConfig) {
@@ -719,30 +909,95 @@
         } catch (e) {}
         if (badge) badge.textContent = t('cloudReady');
         renderAuthText();
+
+        // Auto-resume remembered session if present
+        if (!state.account) {
+          try {
+            const saved = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
+            if (saved && saved.accountId) {
+              const snap = await getDoc(accountDoc(saved.accountId));
+              if (snap.exists() && snap.data().status === 'approved') {
+                const d = snap.data();
+                enterWorkspace({
+                  accountId: d.accountId,
+                  email: d.email,
+                  displayName: d.displayName,
+                  role: d.role,
+                  isDemo: !!saved.isDemo
+                }, true);
+              } else {
+                localStorage.removeItem(SESSION_KEY);
+              }
+            }
+          } catch (e) {}
+        } else {
+          // Already entered from cache; now attach live listeners
+          attachListeners();
+          startPresenceHeartbeat();
+        }
       } catch (err) {
         console.error('Firebase init error:', err);
+        if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-rose-500';
         if (badge) badge.textContent = t('cloudError');
+        updateSyncBadge('offline');
       }
     }
 
-    async function persistVault(partial) {
-      if (!fbUser || !state.account) return;
+    async function persistVault(partial, skipRender = false) {
+      if (!state.account) return;
+      // 1. Optimistic local state update
+      if ('tasks' in partial) state.tasks = partial.tasks;
+      if ('transactions' in partial) state.transactions = partial.transactions;
+      if ('budgets' in partial) state.budgets = partial.budgets;
+      if ('privateGoals' in partial) state.privateGoals = partial.privateGoals;
+      if ('routines' in partial) state.routines = partial.routines;
+      if ('recurringMoney' in partial) state.recurringMoney = partial.recurringMoney;
+      if ('settings' in partial) state.settings = { ...state.settings, ...partial.settings };
+      saveVaultCache();
+      if (!skipRender) renderActiveView();
+
+      // 2. Background cloud sync
+      if (!fbUser) { updateSyncBadge('offline'); return; }
+      state.pendingWrites++;
+      updateSyncBadge('syncing');
       try {
         await setDoc(vaultDoc(state.account.accountId), { ...partial, updatedAt: Date.now() }, { merge: true });
       } catch (e) {
         console.error('Vault write error:', e);
-        showToast('Sync error', 'error');
+        updateSyncBadge('offline');
+        showToast('Sync error — saved locally', 'error');
+        state.pendingWrites = Math.max(0, state.pendingWrites - 1);
+        return;
       }
+      state.pendingWrites = Math.max(0, state.pendingWrites - 1);
+      if (state.pendingWrites === 0) updateSyncBadge('synced');
     }
 
-    async function persistShared(partial) {
-      if (!fbUser || !state.account) return;
+    async function persistShared(partial, skipRender = false) {
+      if (!state.account) return;
+      // 1. Optimistic local state update
+      if ('studyLogs' in partial) state.sharedStudyLogs = partial.studyLogs;
+      if ('sharedGoals' in partial) state.sharedGoals = partial.sharedGoals;
+      if ('adminGoals' in partial) state.adminGoals = partial.adminGoals;
+      if ('hubConfig' in partial) state.hubConfig = { ...state.hubConfig, ...partial.hubConfig };
+      saveSharedCache();
+      if (!skipRender) renderActiveView();
+
+      // 2. Background cloud sync
+      if (!fbUser) { updateSyncBadge('offline'); return; }
+      state.pendingWrites++;
+      updateSyncBadge('syncing');
       try {
         await setDoc(sharedDoc(), { ...partial, updatedAt: Date.now() }, { merge: true });
       } catch (e) {
         console.error('Shared write error:', e);
+        updateSyncBadge('offline');
         showToast('Sync error', 'error');
+        state.pendingWrites = Math.max(0, state.pendingWrites - 1);
+        return;
       }
+      state.pendingWrites = Math.max(0, state.pendingWrites - 1);
+      if (state.pendingWrites === 0) updateSyncBadge('synced');
     }
 
     async function pingPresence() {
@@ -772,6 +1027,23 @@
       }
     }
 
+    function renderStudyPresencePills() {
+      const wrap = document.getElementById('study-members-pills');
+      if (!wrap) return;
+      const approvedMembers = state.allAccounts.filter(a => a.status === 'approved');
+      wrap.innerHTML = approvedMembers.map(m => {
+        const online = isMemberOnline(m);
+        const streak = Math.max(1, calcOnlineStreak(m.onlineDays));
+        return `
+          <span class="px-2 py-1 rounded-lg bg-eggshell-50 dark:bg-slate-800 border border-eggshell-200 dark:border-slate-700 text-[10px] font-semibold flex items-center gap-1">
+            <span class="w-1.5 h-1.5 rounded-full ${online ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-slate-600'}"></span>
+            <span class="truncate max-w-[90px]">${escapeHtml(m.displayName)}</span>
+            <span class="text-emerald-600 dark:text-emerald-400 font-bold">🔥${streak}d</span>
+          </span>
+        `;
+      }).join('');
+    }
+
     function attachListeners() {
       state.unsubs.forEach(u => u());
       state.unsubs = [];
@@ -785,10 +1057,14 @@
           state.transactions = Array.isArray(d.transactions) ? d.transactions : [];
           state.budgets = d.budgets && typeof d.budgets === 'object' ? d.budgets : {};
           state.privateGoals = Array.isArray(d.privateGoals) ? d.privateGoals : [];
+          state.routines = Array.isArray(d.routines) ? d.routines : [];
+          state.recurringMoney = Array.isArray(d.recurringMoney) ? d.recurringMoney : [];
           if (d.settings) state.settings = { ...state.settings, ...d.settings };
+          saveVaultCache();
         }
+        if (state.pendingWrites === 0) updateSyncBadge('synced');
         renderActiveView();
-      }, (err) => console.error('Vault listener error:', err)));
+      }, (err) => { console.error('Vault listener error:', err); updateSyncBadge('offline'); }));
 
       // 2. Shared Hub Listener
       state.unsubs.push(onSnapshot(sharedDoc(), (snap) => {
@@ -798,13 +1074,14 @@
           state.sharedGoals = Array.isArray(d.sharedGoals) ? d.sharedGoals : [];
           state.adminGoals = Array.isArray(d.adminGoals) ? d.adminGoals : [];
           if (d.hubConfig) state.hubConfig = { ...state.hubConfig, ...d.hubConfig };
+          saveSharedCache();
         }
         updateMembersButton();
         if (state.membersModalOpen) openMembersModal();
         renderActiveView();
       }, (err) => console.error('Shared listener error:', err)));
 
-      // 3. Accounts Directory Listener
+      // 3. Accounts Directory Listener (targeted DOM update — no full tab re-render!)
       state.unsubs.push(onSnapshot(accountsCol(), (snap) => {
         state.allAccounts = snap.docs.map(d => d.data());
         const me = state.allAccounts.find(a => a.accountId === state.account?.accountId);
@@ -815,19 +1092,30 @@
         }
         updateHeaderStreak();
         updateMembersButton();
+        renderStudyPresencePills();
         if (state.membersModalOpen) openMembersModal();
-        if (state.activeTab === 'time') renderActiveView();
       }, (err) => console.error('Accounts listener error:', err)));
     }
 
-    function enterWorkspace(acc) {
+    function enterWorkspace(acc, remember = true) {
       state.account = acc;
+      if (remember) {
+        try { localStorage.setItem(SESSION_KEY, JSON.stringify(acc)); } catch (e) {}
+      } else {
+        try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+      }
+      // Instant load from local cache before cloud responds
+      loadVaultCache(acc.accountId);
+      loadSharedCache();
+
       document.getElementById('auth-screen').classList.add('hidden');
       document.getElementById('app-shell').classList.remove('hidden');
       applyGlobalUI();
-      attachListeners();
-      startPresenceHeartbeat();
       switchTab('time');
+      if (fbUser) {
+        attachListeners();
+        startPresenceHeartbeat();
+      }
     }
 
     function signOutWorkspace() {
@@ -835,11 +1123,14 @@
       state.unsubs = [];
       stopTimer();
       stopPresenceHeartbeat();
+      try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
       state.account = null;
       state.tasks = [];
       state.transactions = [];
       state.budgets = {};
       state.privateGoals = [];
+      state.routines = [];
+      state.recurringMoney = [];
       state.membersModalOpen = false;
       closeModal();
       document.getElementById('app-shell').classList.add('hidden');
@@ -849,7 +1140,7 @@
     }
 
     // =========================================================================
-    // 7. GLOBAL UI, NAV, THEME, LANGUAGE & MODAL ENGINE
+    // 7. GLOBAL UI, NAV, THEME, LANGUAGE, SHORTCUTS & MODAL ENGINE
     // =========================================================================
     function applyGlobalUI() {
       document.documentElement.classList.toggle('dark', state.darkMode);
@@ -870,6 +1161,9 @@
       const privBtn = document.getElementById('header-privacy-btn');
       if (privBtn) privBtn.innerHTML = ico(state.privacyMode ? 'eyeOff' : 'eye', 'w-3.5 h-3.5');
 
+      const toolsBtn = document.getElementById('header-tools-btn');
+      if (toolsBtn) toolsBtn.innerHTML = ico('download', 'w-3.5 h-3.5');
+
       const logoutBtn = document.getElementById('header-logout-btn');
       if (logoutBtn) logoutBtn.innerHTML = `${ico('logout', 'w-3.5 h-3.5')}<span>${t('signOut')}</span>`;
 
@@ -883,6 +1177,7 @@
       renderAuthText();
       updateHeaderStreak();
       updateMembersButton();
+      updateSyncBadge();
     }
 
     function renderNav() {
@@ -935,16 +1230,19 @@
 
     function toggleLang() {
       state.lang = state.lang === 'en' ? 'vi' : 'en';
+      savePrefs();
       applyGlobalUI();
       if (state.account) renderActiveView();
       if (state.membersModalOpen) openMembersModal();
     }
     function toggleTheme() {
       state.darkMode = !state.darkMode;
+      savePrefs();
       applyGlobalUI();
     }
     function togglePrivacy() {
       state.privacyMode = !state.privacyMode;
+      savePrefs();
       applyGlobalUI();
     }
 
@@ -954,24 +1252,56 @@
     document.getElementById('header-theme-btn').addEventListener('click', toggleTheme);
     document.getElementById('header-privacy-btn').addEventListener('click', togglePrivacy);
     document.getElementById('header-members-btn').addEventListener('click', () => openMembersModal());
+    document.getElementById('header-tools-btn').addEventListener('click', () => openToolsModal());
     document.getElementById('header-install-btn').addEventListener('click', () => handleAppModeClick());
     document.getElementById('header-logout-btn').addEventListener('click', signOutWorkspace);
 
+    // Laptop Keyboard Shortcuts
     document.addEventListener('keydown', (e) => {
-      if (e.shiftKey && (e.key === 'P' || e.key === 'p') && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) {
+      if (e.key === 'Escape' && state.modalOpen) {
+        e.preventDefault();
+        closeModal();
+        return;
+      }
+      const inField = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName);
+      if (inField) return;
+
+      if (e.shiftKey && (e.key === 'P' || e.key === 'p')) {
         e.preventDefault();
         togglePrivacy();
+        return;
+      }
+      if (!state.account || state.modalOpen) return;
+
+      if (e.key === '1') { e.preventDefault(); switchTab('time'); }
+      else if (e.key === '2') { e.preventDefault(); switchTab('money'); }
+      else if (e.key === '3') { e.preventDefault(); switchTab('goal'); }
+      else if (e.key === 'n' || e.key === 'N') {
+        e.preventDefault();
+        if (state.activeTab === 'time') openTaskModal();
+        else if (state.activeTab === 'money') openTransactionModal();
+        else if (state.activeTab === 'goal') openGoalModal('private');
+      } else if (e.code === 'Space' && state.activeTab === 'time') {
+        e.preventDefault();
+        if (state.timer.running) stopTimer(); else startTimer();
+        const btn = document.getElementById('pomo-toggle');
+        if (btn) btn.textContent = state.timer.running ? t('pause') : t('start');
+      } else if (e.key === '?') {
+        e.preventDefault();
+        openToolsModal();
       }
     });
 
     const modalBackdrop = document.getElementById('modal-backdrop');
     function openModal(title, html, isMembers = false) {
+      state.modalOpen = true;
       state.membersModalOpen = isMembers;
       document.getElementById('modal-title').textContent = title;
       document.getElementById('modal-body').innerHTML = html;
       modalBackdrop.classList.remove('hidden');
     }
     function closeModal() {
+      state.modalOpen = false;
       state.membersModalOpen = false;
       modalBackdrop.classList.add('hidden');
       document.getElementById('modal-body').innerHTML = '';
@@ -1015,6 +1345,7 @@
       document.getElementById('auth-reason').placeholder = t('reasonPh');
       document.getElementById('lbl-invite').textContent = t('inviteCodeLbl');
       document.getElementById('auth-invite').placeholder = t('inviteCodePh');
+      document.getElementById('lbl-remember').textContent = t('rememberMe');
       document.getElementById('auth-or-text').textContent = t('orQuick');
       document.getElementById('btn-admin-demo').innerHTML = `${ico('sparkles', 'w-3.5 h-3.5')}<span>${t('demoBtn')}</span>`;
       document.getElementById('auth-hint').textContent = t('authHint');
@@ -1042,6 +1373,7 @@
       const name = document.getElementById('auth-name').value.trim();
       const reason = document.getElementById('auth-reason').value.trim();
       const enteredInvite = (document.getElementById('auth-invite')?.value || '').trim().toUpperCase();
+      const remember = !!document.getElementById('auth-remember')?.checked;
 
       if (!email.endsWith('@gmail.com')) { showAuthMsg(t('errGmail'), true); return; }
 
@@ -1094,14 +1426,14 @@
           };
           await setDoc(accountDoc(accountId), newAcc);
           await setDoc(vaultDoc(accountId), {
-            tasks: [], transactions: [], budgets: {}, privateGoals: [],
-            settings: { currency: 'USD', focusSessions: 0, autoLogStudy: true },
+            tasks: [], transactions: [], budgets: {}, privateGoals: [], routines: [], recurringMoney: [],
+            settings: { currency: 'USD', focusSessions: 0, autoLogStudy: true, autoLog24h: true, pomoSubject: '' },
             updatedAt: Date.now()
           });
 
           if (isFirst) {
             showToast(t('msgAdminCreated'));
-            enterWorkspace({ accountId, email, displayName, role: 'admin', isDemo: false });
+            enterWorkspace({ accountId, email, displayName, role: 'admin', isDemo: false }, remember);
           } else {
             showAuthMsg(t('msgReqSent'), false);
           }
@@ -1113,7 +1445,7 @@
           if (data.status === 'pending') { showAuthMsg(t('errPending'), true); return; }
           if (data.status !== 'approved') { showAuthMsg(t('errDenied'), true); return; }
           showToast(t('msgSignedIn'));
-          enterWorkspace({ accountId: data.accountId, email: data.email, displayName: data.displayName, role: data.role, isDemo: false });
+          enterWorkspace({ accountId: data.accountId, email: data.email, displayName: data.displayName, role: data.role, isDemo: false }, remember);
         }
       } catch (err) {
         showAuthMsg(err.message, true);
@@ -1127,6 +1459,8 @@
       if (!fbReady) { showAuthMsg(t('cloudConnecting'), true); return; }
       const td = todayStr();
       const ym = td.slice(0, 7);
+      const prev1 = shiftMonth(ym, -1);
+      const prev2 = shiftMonth(ym, -2);
       const demoId = 'admin_demo_hub';
       const streakDays = [0, -1, -2, -3, -4].map(d => addDays(td, d));
 
@@ -1160,15 +1494,34 @@
           { id: uid(), title: 'Sprint Build Day', date: `${ym}-02`, startTime: '08:00', endTime: '14:30', hours: 6.5, category: 'Work', completed: true },
           { id: uid(), title: 'Full Study Marathon', date: `${ym}-05`, startTime: '08:00', endTime: '16:30', hours: 8.5, category: 'Study', completed: true },
           { id: uid(), title: 'Deep Project Launch', date: `${ym}-09`, startTime: '07:30', endTime: '18:00', hours: 10.5, category: 'Work', completed: true },
-          { id: uid(), title: 'Hackathon 12h+ Focus', date: `${ym}-12`, startTime: '07:00', endTime: '19:30', hours: 12.5, category: 'Study', completed: true },
-          { id: uid(), title: 'Light Review', date: `${ym}-14`, startTime: '09:00', endTime: '12:00', hours: 3, category: 'Personal', completed: true }
+          { id: uid(), title: 'Hackathon 12h+ Focus', date: `${ym}-12`, startTime: '07:00', endTime: '19:30', hours: 12.5, category: 'Study', completed: true }
+        ],
+        routines: [
+          {
+            id: uid(),
+            name: 'Focused Study Day (8.5h)',
+            tasks: [
+              { title: 'Morning Deep Study', startTime: '08:00', endTime: '11:30', hours: 3.5, category: 'Study' },
+              { title: 'Project / Lab Work', startTime: '13:30', endTime: '17:00', hours: 3.5, category: 'Work' },
+              { title: 'Workout & Stretch', startTime: '17:30', endTime: '19:00', hours: 1.5, category: 'Health' }
+            ]
+          }
+        ],
+        recurringMoney: [
+          { id: uid(), type: 'Income', amount: 4200, category: 'Salary', dayOfMonth: 1, note: 'Monthly salary' },
+          { id: uid(), type: 'Expense', amount: 1200, category: 'Housing', dayOfMonth: 2, note: 'Apartment rent' },
+          { id: uid(), type: 'Expense', amount: 140, category: 'Bills', dayOfMonth: 8, note: 'Internet & electricity' }
         ],
         transactions: [
           { id: uid(), type: 'Income', amount: 4200, category: 'Salary', date: `${ym}-01`, note: 'Monthly salary' },
           { id: uid(), type: 'Expense', amount: 1200, category: 'Housing', date: `${ym}-02`, note: 'Apartment rent' },
           { id: uid(), type: 'Expense', amount: 380, category: 'Food', date: `${ym}-05`, note: 'Groceries & coffee' },
           { id: uid(), type: 'Expense', amount: 140, category: 'Bills', date: `${ym}-08`, note: 'Internet & electricity' },
-          { id: uid(), type: 'Expense', amount: 95, category: 'Transport', date: `${ym}-10`, note: 'Fuel & metro' }
+          { id: uid(), type: 'Expense', amount: 95, category: 'Transport', date: `${ym}-10`, note: 'Fuel & metro' },
+          { id: uid(), type: 'Income', amount: 4000, category: 'Salary', date: `${prev1}-01`, note: 'Salary' },
+          { id: uid(), type: 'Expense', amount: 2150, category: 'Housing', date: `${prev1}-05`, note: 'Rent & food' },
+          { id: uid(), type: 'Income', amount: 3900, category: 'Salary', date: `${prev2}-01`, note: 'Salary' },
+          { id: uid(), type: 'Expense', amount: 1950, category: 'Housing', date: `${prev2}-05`, note: 'Rent & bills' }
         ],
         budgets: { Housing: 1300, Food: 500, Bills: 200, Entertainment: 150 },
         privateGoals: [
@@ -1181,7 +1534,7 @@
             ]
           }
         ],
-        settings: { currency: 'USD', focusSessions: 4, autoLogStudy: true },
+        settings: { currency: 'USD', focusSessions: 4, autoLogStudy: true, autoLog24h: true, pomoSubject: 'System Design' },
         updatedAt: Date.now()
       });
 
@@ -1214,7 +1567,7 @@
       }
 
       showToast(t('msgDemoEntered'), 'info');
-      enterWorkspace({ accountId: demoId, email: 'admin.demo@gmail.com', displayName: 'Alex (Admin)', role: 'admin', isDemo: true });
+      enterWorkspace({ accountId: demoId, email: 'admin.demo@gmail.com', displayName: 'Alex (Admin)', role: 'admin', isDemo: true }, false);
     });
 
     // =========================================================================
@@ -1228,7 +1581,6 @@
 
       openModal(`${t('membersModalTitle')} (${approved.length}/${formatMaxCap()})`, `
         <div class="space-y-4">
-          <!-- Dynamic Hub Access Settings -->
           <form id="hub-config-form" class="p-3 rounded-xl bg-eggshell-50 dark:bg-slate-800/70 border border-eggshell-200 dark:border-slate-700 space-y-2.5">
             <div class="flex items-center justify-between">
               <h4 class="text-[11px] font-extrabold text-slate-800 dark:text-slate-100">${t('hubSettingsTitle')}</h4>
@@ -1252,7 +1604,6 @@
             </div>
           </form>
 
-          <!-- Pending Requests -->
           <div>
             <h4 class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">${t('pendingTitle')} (${pending.length})</h4>
             ${pending.length === 0 ? `<p class="text-[11px] text-slate-400">${t('noPending')}</p>` : `
@@ -1274,7 +1625,6 @@
             `}
           </div>
 
-          <!-- Approved Members -->
           <div>
             <h4 class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">${t('approvedTitle')} (${approved.length})</h4>
             <div class="space-y-2">
@@ -1310,8 +1660,7 @@
           maxAccounts: Number(fd.get('maxAccounts')),
           inviteCode: (fd.get('inviteCode') || '').trim().toUpperCase()
         };
-        state.hubConfig = nextConfig;
-        await persistShared({ hubConfig: nextConfig });
+        await persistShared({ hubConfig: nextConfig }, true);
         updateMembersButton();
         showToast(t('msgSaved'));
       });
@@ -1370,7 +1719,7 @@
     }
 
     // =========================================================================
-    // 11. TAB 1: TIME MANAGE (24H BAR + DAY/WEEK/MONTH + HEATMAP + POMO + STUDY)
+    // 11. TAB 1: TIME MANAGE (24H BAR + DAY/WEEK/MONTH + ROUTINES + HEATMAP + POMO)
     // =========================================================================
     function renderTimeManage(container) {
       const selDate = state.selectedDate;
@@ -1406,8 +1755,6 @@
 
       const mins = String(Math.floor(state.timer.secondsLeft / 60)).padStart(2, '0');
       const secs = String(state.timer.secondsLeft % 60).padStart(2, '0');
-
-      const approvedMembers = state.allAccounts.filter(a => a.status === 'approved');
       const recentLogs = [...state.sharedStudyLogs].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).slice(0, 6);
 
       container.innerHTML = `
@@ -1430,7 +1777,7 @@
               <div class="w-full h-3.5 rounded-full bg-eggshell-200 dark:bg-slate-800 overflow-hidden flex">
                 ${TASK_CATS.map(c => {
                   const pct = Math.min(100, (byCat[c] / 24) * 100);
-                  return pct > 0 ? `<div style="width:${pct}%;background:${TASK_CAT_COLORS[c]}" title="${c}: ${byCat[c]}h" class="h-full"></div>` : '';
+                  return pct > 0 ? `<div style="width:${pct}%;background:${TASK_CAT_COLORS[c]}" title="${c}: ${Math.round(byCat[c] * 10) / 10}h" class="h-full"></div>` : '';
                 }).join('')}
               </div>
               <div class="flex items-center justify-between text-[9px] text-slate-400 font-mono mt-1 px-0.5">
@@ -1461,7 +1808,8 @@
                   <button id="date-prev" class="p-1 rounded-lg bg-eggshell-100 dark:bg-slate-800 hover:bg-eggshell-200 dark:hover:bg-slate-700 snappy">${ico('chevL', 'w-3.5 h-3.5')}</button>
                   <button id="date-today" class="px-2 py-1 rounded-lg bg-eggshell-100 dark:bg-slate-800 hover:bg-eggshell-200 dark:hover:bg-slate-700 text-[11px] font-semibold snappy">${t('todayBtn')}</button>
                   <button id="date-next" class="p-1 rounded-lg bg-eggshell-100 dark:bg-slate-800 hover:bg-eggshell-200 dark:hover:bg-slate-700 snappy">${ico('chevR', 'w-3.5 h-3.5')}</button>
-                  <button id="btn-add-task" class="ml-1 px-2.5 py-1 rounded-lg bg-yolk-500 hover:bg-yolk-600 text-white text-[11px] font-bold snappy flex items-center gap-1">${ico('plus', 'w-3 h-3')}<span>${t('addTask')}</span></button>
+                  <button id="btn-routines" class="px-2 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-500/15 hover:bg-indigo-100 dark:hover:bg-indigo-500/25 text-indigo-700 dark:text-indigo-300 text-[11px] font-bold snappy flex items-center gap-1">${ico('layers', 'w-3 h-3')}<span>${t('routinesBtn')}</span></button>
+                  <button id="btn-add-task" class="px-2.5 py-1 rounded-lg bg-yolk-500 hover:bg-yolk-600 text-white text-[11px] font-bold snappy flex items-center gap-1">${ico('plus', 'w-3 h-3')}<span>${t('addTask')}</span></button>
                 </div>
               </div>
 
@@ -1587,13 +1935,15 @@
                 <span class="px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-500/15 text-yolk-600 dark:text-yolk-400 text-[10px] font-bold">${state.settings.focusSessions || 0} ${t('sessionsDone')}</span>
               </div>
 
-              <div class="grid grid-cols-3 gap-1 mb-2.5">
+              <div class="grid grid-cols-3 gap-1 mb-2">
                 ${[['focus', t('pomoFocus')], ['short', t('pomoShort')], ['long', t('pomoLong')]].map(([m, lbl]) => `
                   <button data-pmode="${m}" class="py-1 rounded-lg text-[10px] font-bold snappy ${state.timer.mode === m ? 'bg-yolk-500 text-white' : 'bg-eggshell-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}">${lbl}</button>
                 `).join('')}
               </div>
 
-              <div class="py-4 text-center rounded-xl bg-eggshell-50 dark:bg-slate-800/60 border border-eggshell-200 dark:border-slate-700/60 mb-2.5">
+              <input id="pomo-subject" type="text" value="${escapeHtml(state.settings.pomoSubject || '')}" placeholder="${t('pomoSubjectPh')}" class="w-full mb-2 px-2.5 py-1.5 rounded-xl bg-eggshell-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] focus:outline-none focus:ring-2 focus:ring-yolk-500" />
+
+              <div class="py-3.5 text-center rounded-xl bg-eggshell-50 dark:bg-slate-800/60 border border-eggshell-200 dark:border-slate-700/60 mb-2.5">
                 <p id="pomo-display" class="text-4xl font-extrabold font-mono tracking-tight text-slate-900 dark:text-white">${mins}:${secs}</p>
               </div>
 
@@ -1602,10 +1952,16 @@
                 <button id="pomo-reset" class="px-3 py-1.5 rounded-xl bg-eggshell-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold snappy">${t('reset')}</button>
               </div>
 
-              <label class="flex items-center gap-1.5 text-[10px] text-slate-500 cursor-pointer">
-                <input id="pomo-autolog" type="checkbox" ${state.settings.autoLogStudy ? 'checked' : ''} class="rounded accent-yolk-500" />
-                <span>${t('autoLogStudy')}</span>
-              </label>
+              <div class="space-y-1">
+                <label class="flex items-center gap-1.5 text-[10px] text-slate-500 cursor-pointer">
+                  <input id="pomo-auto24h" type="checkbox" ${state.settings.autoLog24h !== false ? 'checked' : ''} class="rounded accent-yolk-500" />
+                  <span>${t('autoLog24h')}</span>
+                </label>
+                <label class="flex items-center gap-1.5 text-[10px] text-slate-500 cursor-pointer">
+                  <input id="pomo-autolog" type="checkbox" ${state.settings.autoLogStudy ? 'checked' : ''} class="rounded accent-yolk-500" />
+                  <span>${t('autoLogStudy')}</span>
+                </label>
+              </div>
             </div>
 
             <!-- Shared Study Room + Online Presence & Streaks -->
@@ -1615,20 +1971,8 @@
                 <button id="btn-log-study" class="px-2 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-bold snappy flex items-center gap-1">${ico('plus', 'w-3 h-3')}<span>${t('logStudy')}</span></button>
               </div>
 
-              <!-- Members Online Presence & Streak Pills -->
-              <div class="flex flex-wrap gap-1.5">
-                ${approvedMembers.map(m => {
-                  const online = isMemberOnline(m);
-                  const streak = Math.max(1, calcOnlineStreak(m.onlineDays));
-                  return `
-                    <span class="px-2 py-1 rounded-lg bg-eggshell-50 dark:bg-slate-800 border border-eggshell-200 dark:border-slate-700 text-[10px] font-semibold flex items-center gap-1">
-                      <span class="w-1.5 h-1.5 rounded-full ${online ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-slate-600'}"></span>
-                      <span class="truncate max-w-[90px]">${escapeHtml(m.displayName)}</span>
-                      <span class="text-emerald-600 dark:text-emerald-400 font-bold">🔥${streak}d</span>
-                    </span>
-                  `;
-                }).join('')}
-              </div>
+              <!-- Members Online Presence & Streak Pills (targeted update) -->
+              <div id="study-members-pills" class="flex flex-wrap gap-1.5"></div>
 
               <!-- Recent Shared Study Logs -->
               ${recentLogs.length === 0 ? `<p class="text-[11px] text-slate-400 text-center py-3">${t('noStudyLogs')}</p>` : `
@@ -1649,6 +1993,8 @@
         </div>
       `;
 
+      renderStudyPresencePills();
+
       // Bindings
       container.querySelectorAll('[data-tview]').forEach(b => b.addEventListener('click', () => { state.timeView = b.dataset.tview; renderActiveView(); }));
       document.getElementById('date-prev').addEventListener('click', () => {
@@ -1660,6 +2006,7 @@
         renderActiveView();
       });
       document.getElementById('date-today').addEventListener('click', () => { state.selectedDate = todayStr(); renderActiveView(); });
+      document.getElementById('btn-routines').addEventListener('click', () => openRoutinesModal());
       document.getElementById('btn-add-task').addEventListener('click', () => openTaskModal());
 
       container.querySelectorAll('[data-jump-date]').forEach(el => el.addEventListener('click', (e) => {
@@ -1698,6 +2045,10 @@
         state.timer.secondsLeft = state.timer.totalSeconds;
         renderActiveView();
       }));
+      document.getElementById('pomo-subject').addEventListener('change', (e) => {
+        state.settings.pomoSubject = e.target.value.trim();
+        persistVault({ settings: state.settings }, true);
+      });
       document.getElementById('pomo-toggle').addEventListener('click', () => {
         if (state.timer.running) stopTimer(); else startTimer();
         const btn = document.getElementById('pomo-toggle');
@@ -1711,9 +2062,13 @@
         const btn = document.getElementById('pomo-toggle');
         if (btn) btn.textContent = t('start');
       });
+      document.getElementById('pomo-auto24h').addEventListener('change', (e) => {
+        state.settings.autoLog24h = e.target.checked;
+        persistVault({ settings: state.settings }, true);
+      });
       document.getElementById('pomo-autolog').addEventListener('change', (e) => {
         state.settings.autoLogStudy = e.target.checked;
-        persistVault({ settings: state.settings });
+        persistVault({ settings: state.settings }, true);
       });
       document.getElementById('btn-log-study').addEventListener('click', () => openStudyModal());
     }
@@ -1732,13 +2087,35 @@
           stopTimer();
           playChime();
           if (state.timer.mode === 'focus') {
-            state.settings.focusSessions = (state.settings.focusSessions || 0) + 1;
-            persistVault({ settings: state.settings });
+            const subj = (document.getElementById('pomo-subject')?.value || state.settings.pomoSubject || '').trim() || 'Pomodoro Focus Session';
+            const nextSettings = { ...state.settings, focusSessions: (state.settings.focusSessions || 0) + 1, pomoSubject: subj };
+            const vaultUpdate = { settings: nextSettings };
+
+            // Auto-log to today's 24h bar & monthly heatmap
+            if (state.settings.autoLog24h !== false) {
+              const now = new Date();
+              const startD = new Date(now.getTime() - 25 * 60000);
+              const fmtHM = (d) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+              const pomoTask = {
+                id: uid(),
+                title: `🍅 ${subj}`,
+                date: todayStr(),
+                startTime: fmtHM(startD),
+                endTime: fmtHM(now),
+                hours: 0.42,
+                category: 'Study',
+                completed: true
+              };
+              vaultUpdate.tasks = [...state.tasks, pomoTask];
+            }
+            persistVault(vaultUpdate);
+
+            // Auto-log to Shared Study Room
             if (state.settings.autoLogStudy && state.account) {
               const nextLogs = [{
                 id: uid(),
                 authorName: state.account.displayName,
-                subject: 'Pomodoro Focus Session',
+                subject: subj,
                 minutes: 25,
                 date: todayStr(),
                 createdAt: Date.now()
@@ -1758,12 +2135,90 @@
       if (state.timer.intervalId) { clearInterval(state.timer.intervalId); state.timer.intervalId = null; }
     }
 
+    function openRoutinesModal() {
+      const selTasks = state.tasks.filter(tk => tk.date === state.selectedDate);
+      openModal(t('routinesModalTitle'), `
+        <div class="space-y-4">
+          <form id="save-routine-form" class="p-3 rounded-xl bg-eggshell-50 dark:bg-slate-800/70 border border-eggshell-200 dark:border-slate-700 space-y-2">
+            <p class="text-[11px] font-bold text-slate-700 dark:text-slate-200">${t('saveTodayRoutine')} (${state.selectedDate} • ${selTasks.length})</p>
+            <div class="flex gap-1.5">
+              <input name="name" required placeholder="${t('routineNamePh')}" class="flex-1 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs" />
+              <button type="submit" ${selTasks.length === 0 ? 'disabled' : ''} class="px-3 py-1.5 rounded-lg bg-yolk-500 hover:bg-yolk-600 disabled:opacity-40 text-white text-xs font-bold snappy">${t('save')}</button>
+            </div>
+          </form>
+
+          <div class="space-y-2">
+            ${state.routines.length === 0 ? `<p class="text-[11px] text-slate-400 text-center py-4">${t('noRoutines')}</p>` : state.routines.map(r => {
+              const totalH = Math.round((r.tasks || []).reduce((s, x) => s + (Number(x.hours) || 1), 0) * 10) / 10;
+              return `
+                <div class="p-2.5 rounded-xl bg-white dark:bg-slate-800/50 border border-eggshell-200 dark:border-slate-700 flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <p class="text-xs font-bold text-slate-900 dark:text-white truncate">${escapeHtml(r.name)}</p>
+                    <p class="text-[10px] text-slate-400">${(r.tasks || []).length} tasks • ${totalH}h</p>
+                  </div>
+                  <div class="flex items-center gap-1 shrink-0">
+                    <button data-apply-routine="${r.id}" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold snappy">${t('applyRoutine')}</button>
+                    <button data-del-routine="${r.id}" class="p-1 text-slate-400 hover:text-rose-500">${ico('trash', 'w-3.5 h-3.5')}</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `);
+
+      document.getElementById('save-routine-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (selTasks.length === 0) return;
+        const name = new FormData(e.target).get('name').trim();
+        const item = {
+          id: uid(),
+          name,
+          tasks: selTasks.map(tk => ({
+            title: tk.title,
+            startTime: tk.startTime || '',
+            endTime: tk.endTime || '',
+            hours: Number(tk.hours) || 1,
+            category: tk.category || 'Study'
+          }))
+        };
+        persistVault({ routines: [...state.routines, item] }, true);
+        showToast(t('msgSaved'));
+        openRoutinesModal();
+      });
+
+      const body = document.getElementById('modal-body');
+      body.querySelectorAll('[data-apply-routine]').forEach(b => b.addEventListener('click', () => {
+        const r = state.routines.find(x => x.id === b.dataset.applyRoutine);
+        if (!r) return;
+        const added = (r.tasks || []).map(tk => ({
+          id: uid(),
+          title: tk.title,
+          date: state.selectedDate,
+          startTime: tk.startTime,
+          endTime: tk.endTime,
+          hours: tk.hours,
+          category: tk.category,
+          completed: false
+        }));
+        persistVault({ tasks: [...state.tasks, ...added] });
+        showToast(`${t('routineApplied')} ${state.selectedDate}`);
+        closeModal();
+      }));
+
+      body.querySelectorAll('[data-del-routine]').forEach(b => b.addEventListener('click', () => {
+        persistVault({ routines: state.routines.filter(x => x.id !== b.dataset.delRoutine) }, true);
+        showToast(t('msgDeleted'), 'info');
+        openRoutinesModal();
+      }));
+    }
+
     function openTaskModal(task = null, defaultDate = null) {
       openModal(task ? `Edit ${t('addTask')}` : `+ ${t('addTask')}`, `
         <form id="task-form" class="space-y-3">
           <div>
             <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">${t('titleLbl')}</label>
-            <input name="title" required value="${escapeHtml(task?.title || '')}" class="w-full px-3 py-1.5 rounded-xl bg-eggshell-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+            <input name="title" required autofocus value="${escapeHtml(task?.title || '')}" class="w-full px-3 py-1.5 rounded-xl bg-eggshell-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
           </div>
           <div class="grid grid-cols-3 gap-2">
             <div>
@@ -1822,7 +2277,7 @@
         <form id="study-form" class="space-y-3">
           <div>
             <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">${t('titleLbl')}</label>
-            <input name="subject" required placeholder="e.g., Math / Coding / Reading" class="w-full px-3 py-1.5 rounded-xl bg-eggshell-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+            <input name="subject" required autofocus placeholder="e.g., Math / Coding / Reading" class="w-full px-3 py-1.5 rounded-xl bg-eggshell-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
           </div>
           <div>
             <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Minutes</label>
@@ -1849,13 +2304,50 @@
     }
 
     // =========================================================================
-    // 12. TAB 2: MONEY MANAGE (STRICTLY PRIVATE + PURE SVG DONUT + LIVE SEARCH)
+    // 12. TAB 2: MONEY MANAGE (PRIVATE + 6M CASHFLOW + DONUT + RECURRING)
     // =========================================================================
+    function buildSvgCashflow6M() {
+      const months = Array.from({ length: 6 }, (_, i) => shiftMonth(state.financeMonth, i - 5));
+      const data = months.map(ym => {
+        const list = state.transactions.filter(x => (x.date || '').startsWith(ym));
+        const inc = list.filter(x => x.type === 'Income').reduce((s, x) => s + Number(x.amount || 0), 0);
+        const exp = list.filter(x => x.type === 'Expense').reduce((s, x) => s + Number(x.amount || 0), 0);
+        return { ym, lbl: ym.slice(5), inc, exp };
+      });
+      const maxVal = Math.max(1, ...data.map(d => Math.max(d.inc, d.exp)));
+      const chartH = 74;
+
+      return `
+        <div class="privacy-blur">
+          <div class="grid grid-cols-6 gap-2 items-end h-[96px] pt-2">
+            ${data.map(d => {
+              const incH = Math.max(d.inc > 0 ? 4 : 0, Math.round((d.inc / maxVal) * chartH));
+              const expH = Math.max(d.exp > 0 ? 4 : 0, Math.round((d.exp / maxVal) * chartH));
+              const isCur = d.ym === state.financeMonth;
+              return `
+                <div class="flex flex-col items-center gap-1" title="${d.ym}: +${formatCurrency(d.inc)} / -${formatCurrency(d.exp)}">
+                  <div class="flex items-end gap-1 h-[74px]">
+                    <div class="w-3 rounded-t bg-emerald-500/85 hover:bg-emerald-500 snappy" style="height:${incH}px"></div>
+                    <div class="w-3 rounded-t bg-rose-500/80 hover:bg-rose-500 snappy" style="height:${expH}px"></div>
+                  </div>
+                  <span class="text-[10px] font-mono ${isCur ? 'font-extrabold text-yolk-600 dark:text-yolk-400' : 'text-slate-400'}">${d.lbl}</span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+          <div class="flex items-center justify-end gap-3 mt-1 text-[10px] text-slate-400">
+            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-emerald-500"></span>${t('income')}</span>
+            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-rose-500"></span>${t('expenses')}</span>
+          </div>
+        </div>
+      `;
+    }
+
     function buildSvgDonut(expenseByCat) {
       const entries = Object.entries(expenseByCat).filter(([, v]) => v > 0);
       const total = entries.reduce((s, [, v]) => s + v, 0);
       if (total <= 0) {
-        return `<div class="flex items-center justify-center h-36 text-[11px] text-slate-400">No expenses</div>`;
+        return `<div class="flex items-center justify-center h-28 text-[11px] text-slate-400">No expenses</div>`;
       }
       const r = 46;
       const circ = 2 * Math.PI * r;
@@ -1869,7 +2361,7 @@
       });
       return `
         <div class="flex items-center gap-4">
-          <svg viewBox="0 0 120 120" class="w-28 h-28 -rotate-90 shrink-0 privacy-blur">
+          <svg viewBox="0 0 120 120" class="w-24 h-24 -rotate-90 shrink-0 privacy-blur">
             ${slices.map(s => s.seg).join('')}
           </svg>
           <div class="flex-1 space-y-1 min-w-0">
@@ -1951,6 +2443,7 @@
               </select>
             </div>
             <div class="flex items-center gap-1.5">
+              <button id="btn-recurring" class="px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-500/15 hover:bg-indigo-100 text-indigo-700 dark:text-indigo-300 text-[11px] font-bold snappy flex items-center gap-1">${ico('repeat', 'w-3 h-3')}<span>${t('recurringBtn')}</span></button>
               <button id="btn-set-budget" class="px-2.5 py-1 rounded-lg bg-eggshell-200 dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-[11px] font-bold snappy">+ ${t('setBudget')}</button>
               <button id="btn-add-tx" class="px-2.5 py-1 rounded-lg bg-yolk-500 hover:bg-yolk-600 text-white text-[11px] font-bold snappy flex items-center gap-1">${ico('plus', 'w-3 h-3')}<span>${t('addTx')}</span></button>
             </div>
@@ -1976,16 +2469,20 @@
             </div>
           </div>
 
-          <!-- Donut + Budgets Side by Side -->
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+          <!-- 3-Column Analytics Row: 6M Cashflow + Donut + Budgets -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
             <div class="bg-white dark:bg-slate-900 rounded-2xl p-3 border border-eggshell-300/80 dark:border-slate-800">
-              <h3 class="text-xs font-extrabold text-slate-900 dark:text-white mb-2.5">${t('expenseBreakdown')}</h3>
+              <h3 class="text-xs font-extrabold text-slate-900 dark:text-white mb-1">${t('cashflow6m')}</h3>
+              ${buildSvgCashflow6M()}
+            </div>
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-3 border border-eggshell-300/80 dark:border-slate-800">
+              <h3 class="text-xs font-extrabold text-slate-900 dark:text-white mb-2">${t('expenseBreakdown')}</h3>
               ${buildSvgDonut(expenseByCat)}
             </div>
             <div class="bg-white dark:bg-slate-900 rounded-2xl p-3 border border-eggshell-300/80 dark:border-slate-800">
-              <h3 class="text-xs font-extrabold text-slate-900 dark:text-white mb-2.5">${t('monthlyBudgets')}</h3>
+              <h3 class="text-xs font-extrabold text-slate-900 dark:text-white mb-2">${t('monthlyBudgets')}</h3>
               ${budgets.length === 0 ? `<p class="text-[11px] text-slate-400 py-4 text-center">${t('noBudgets')}</p>` : `
-                <div class="space-y-2">
+                <div class="space-y-2 max-h-32 overflow-y-auto pr-1">
                   ${budgets.map(([cat, limit]) => {
                     const spent = expenseByCat[cat] || 0;
                     const pct = Math.min(100, Math.round((spent / Math.max(1, limit)) * 100));
@@ -2028,13 +2525,106 @@
 
       document.getElementById('fin-month').addEventListener('change', (e) => { state.financeMonth = e.target.value; renderActiveView(); });
       document.getElementById('fin-cur').addEventListener('change', (e) => {
-        state.settings.currency = e.target.value;
-        persistVault({ settings: state.settings });
+        persistVault({ settings: { ...state.settings, currency: e.target.value } });
       });
       document.getElementById('fin-search').addEventListener('input', (e) => { state.financeSearch = e.target.value; renderMoneyLedgerRows(); });
       document.getElementById('fin-cat').addEventListener('change', (e) => { state.financeCatFilter = e.target.value; renderMoneyLedgerRows(); });
+      document.getElementById('btn-recurring').addEventListener('click', () => openRecurringModal());
       document.getElementById('btn-add-tx').addEventListener('click', () => openTransactionModal());
       document.getElementById('btn-set-budget').addEventListener('click', () => openBudgetModal());
+    }
+
+    function openRecurringModal() {
+      openModal(t('recurringTitle'), `
+        <div class="space-y-4">
+          <form id="rec-form" class="p-3 rounded-xl bg-eggshell-50 dark:bg-slate-800/70 border border-eggshell-200 dark:border-slate-700 space-y-2">
+            <div class="grid grid-cols-3 gap-1.5">
+              <select name="type" class="px-2 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs">
+                <option value="Expense">Expense</option>
+                <option value="Income">Income</option>
+              </select>
+              <select name="category" class="px-2 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs">
+                ${ALL_FIN_CATS.map(c => `<option value="${c}">${c}</option>`).join('')}
+              </select>
+              <input name="dayOfMonth" type="number" min="1" max="28" value="1" title="${t('dayOfMonthLbl')}" class="px-2 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs" />
+            </div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <input name="amount" type="number" step="0.01" min="0" required placeholder="${t('amountLbl')} (${state.settings.currency})" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs" />
+              <input name="note" placeholder="${t('noteLbl')}" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs" />
+            </div>
+            <button type="submit" class="w-full py-1.5 rounded-lg bg-yolk-500 hover:bg-yolk-600 text-white text-xs font-bold snappy">+ ${t('add')}</button>
+          </form>
+
+          ${state.recurringMoney.length > 0 ? `
+            <button id="btn-apply-rec" class="w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold snappy">${t('applyRecurringBtn')} ${state.financeMonth}</button>
+          ` : ''}
+
+          <div class="space-y-2">
+            ${state.recurringMoney.length === 0 ? `<p class="text-[11px] text-slate-400 text-center py-3">${t('noRecurring')}</p>` : state.recurringMoney.map(r => `
+              <div class="p-2.5 rounded-xl bg-white dark:bg-slate-800/50 border border-eggshell-200 dark:border-slate-700 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <p class="text-xs font-bold text-slate-900 dark:text-white truncate">${escapeHtml(r.category)} ${r.note ? `— ${escapeHtml(r.note)}` : ''}</p>
+                  <p class="text-[10px] text-slate-400">${r.type} • Day ${r.dayOfMonth || 1}</p>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="text-xs font-extrabold ${r.type === 'Income' ? 'text-emerald-600' : 'text-slate-700 dark:text-slate-200'}">${r.type === 'Income' ? '+' : '-'}${formatCurrency(r.amount)}</span>
+                  <button data-del-rec="${r.id}" class="p-1 text-slate-400 hover:text-rose-500">${ico('trash', 'w-3.5 h-3.5')}</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `);
+
+      document.getElementById('rec-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const item = {
+          id: uid(),
+          type: fd.get('type'),
+          category: fd.get('category'),
+          dayOfMonth: Math.min(28, Math.max(1, Number(fd.get('dayOfMonth')) || 1)),
+          amount: Number(fd.get('amount')),
+          note: fd.get('note').trim()
+        };
+        persistVault({ recurringMoney: [...state.recurringMoney, item] }, true);
+        showToast(t('msgSaved'));
+        openRecurringModal();
+      });
+
+      const applyBtn = document.getElementById('btn-apply-rec');
+      if (applyBtn) applyBtn.addEventListener('click', () => {
+        const ym = state.financeMonth;
+        const existingKeys = new Set(
+          state.transactions
+            .filter(tx => (tx.date || '').startsWith(ym) && tx.recurringId)
+            .map(tx => tx.recurringId)
+        );
+        const toAdd = state.recurringMoney
+          .filter(r => !existingKeys.has(r.id))
+          .map(r => ({
+            id: uid(),
+            recurringId: r.id,
+            type: r.type,
+            amount: Number(r.amount),
+            category: r.category,
+            date: `${ym}-${String(r.dayOfMonth || 1).padStart(2, '0')}`,
+            note: r.note || 'Recurring'
+          }));
+        if (toAdd.length === 0) {
+          showToast(t('recurringAlready'), 'info');
+          return;
+        }
+        persistVault({ transactions: [...state.transactions, ...toAdd] });
+        showToast(`${t('recurringApplied')} ${toAdd.length}`);
+        closeModal();
+      });
+
+      document.getElementById('modal-body').querySelectorAll('[data-del-rec]').forEach(b => b.addEventListener('click', () => {
+        persistVault({ recurringMoney: state.recurringMoney.filter(x => x.id !== b.dataset.delRec) }, true);
+        showToast(t('msgDeleted'), 'info');
+        openRecurringModal();
+      }));
     }
 
     function openTransactionModal(tx = null) {
@@ -2050,7 +2640,7 @@
             </div>
             <div>
               <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">${t('amountLbl')} (${state.settings.currency})</label>
-              <input name="amount" type="number" step="0.01" min="0" required value="${tx?.amount ?? ''}" class="w-full px-2.5 py-1.5 rounded-xl bg-eggshell-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+              <input name="amount" type="number" step="0.01" min="0" required autofocus value="${tx?.amount ?? ''}" class="w-full px-2.5 py-1.5 rounded-xl bg-eggshell-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
             </div>
           </div>
           <div class="grid grid-cols-2 gap-2">
@@ -2093,7 +2683,7 @@
           <select name="category" class="w-full px-3 py-1.5 rounded-xl bg-eggshell-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
             ${EXPENSE_CATS.map(c => `<option value="${c}">${c}</option>`).join('')}
           </select>
-          <input name="limit" type="number" min="1" required placeholder="${t('amountLbl')} (${state.settings.currency})" class="w-full px-3 py-1.5 rounded-xl bg-eggshell-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+          <input name="limit" type="number" min="1" required autofocus placeholder="${t('amountLbl')} (${state.settings.currency})" class="w-full px-3 py-1.5 rounded-xl bg-eggshell-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
           <button type="submit" class="w-full py-2 rounded-xl bg-yolk-500 hover:bg-yolk-600 text-white font-bold text-xs snappy">${t('save')}</button>
         </form>
       `);
@@ -2189,7 +2779,6 @@
 
       container.innerHTML = `
         <div class="space-y-3">
-          <!-- Money Goals Summary Strip -->
           <div class="bg-white dark:bg-slate-900 rounded-2xl p-3 border border-eggshell-300/80 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-3">
               <span class="font-extrabold text-slate-900 dark:text-white">${t('moneyGoalsSummary')}</span>
@@ -2200,9 +2789,7 @@
             </div>
           </div>
 
-          <!-- 3-Column Laptop Goal Grid -->
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-3 items-start">
-            <!-- Col 1: Admin Goals -->
             <div class="bg-white dark:bg-slate-900 rounded-2xl p-3 border border-amber-200/80 dark:border-amber-500/20 space-y-2.5">
               <div class="flex items-center justify-between">
                 <div>
@@ -2216,7 +2803,6 @@
               </div>
             </div>
 
-            <!-- Col 2: Shared Goals -->
             <div class="bg-white dark:bg-slate-900 rounded-2xl p-3 border border-indigo-200/80 dark:border-indigo-500/20 space-y-2.5">
               <div class="flex items-center justify-between">
                 <div>
@@ -2230,7 +2816,6 @@
               </div>
             </div>
 
-            <!-- Col 3: Private Goals -->
             <div class="bg-white dark:bg-slate-900 rounded-2xl p-3 border border-eggshell-300/80 dark:border-slate-800 space-y-2.5">
               <div class="flex items-center justify-between">
                 <div>
@@ -2296,7 +2881,7 @@
         <form id="goal-form" class="space-y-3">
           <div>
             <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">${t('titleLbl')}</label>
-            <input name="title" required value="${escapeHtml(goal?.title || '')}" class="w-full px-3 py-1.5 rounded-xl bg-eggshell-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+            <input name="title" required autofocus value="${escapeHtml(goal?.title || '')}" class="w-full px-3 py-1.5 rounded-xl bg-eggshell-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
           </div>
           <div class="grid grid-cols-2 gap-2">
             <div>
@@ -2354,7 +2939,100 @@
     }
 
     // =========================================================================
-    // 14. LAPTOP APP MODE (PWA MANIFEST + INSTALL HANDLER) & BOOT
+    // 14. BACKUP, CSV EXPORT, RESTORE & SHORTCUTS MODAL
+    // =========================================================================
+    function openToolsModal() {
+      const isVi = state.lang === 'vi';
+      openModal(t('toolsModalTitle'), `
+        <div class="space-y-4">
+          <div class="space-y-2">
+            <h4 class="text-[11px] font-bold uppercase tracking-wider text-slate-400">${t('exportSection')}</h4>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="btn-exp-json" class="py-2 px-3 rounded-xl bg-yolk-500 hover:bg-yolk-600 text-white text-xs font-bold snappy">${t('exportJsonBtn')}</button>
+              <label class="py-2 px-3 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 hover:bg-indigo-100 text-indigo-700 dark:text-indigo-300 text-xs font-bold text-center cursor-pointer snappy">
+                <span>${t('importJsonBtn')}</span>
+                <input id="inp-imp-json" type="file" accept="application/json,.json" class="hidden" />
+              </label>
+              <button id="btn-exp-tx-csv" class="py-2 px-3 rounded-xl bg-eggshell-100 dark:bg-slate-800 hover:bg-eggshell-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold snappy">${t('exportTxCsvBtn')}</button>
+              <button id="btn-exp-tasks-csv" class="py-2 px-3 rounded-xl bg-eggshell-100 dark:bg-slate-800 hover:bg-eggshell-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold snappy">${t('exportTasksCsvBtn')}</button>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <h4 class="text-[11px] font-bold uppercase tracking-wider text-slate-400">${t('shortcutsSection')}</h4>
+            <div class="p-3 rounded-xl bg-eggshell-50 dark:bg-slate-800/70 border border-eggshell-200 dark:border-slate-700 space-y-1.5 text-[11px]">
+              <div class="flex justify-between"><span>${isVi ? 'Chuyển Tab (Time / Money / Goal)' : 'Switch Tabs (Time / Money / Goal)'}</span><kbd class="px-1.5 py-0.5 rounded bg-white dark:bg-slate-900 border font-mono text-[10px]">1 / 2 / 3</kbd></div>
+              <div class="flex justify-between"><span>${isVi ? 'Thêm nhanh mục mới' : 'Quick-add item for active tab'}</span><kbd class="px-1.5 py-0.5 rounded bg-white dark:bg-slate-900 border font-mono text-[10px]">N</kbd></div>
+              <div class="flex justify-between"><span>${isVi ? 'Bắt đầu / Tạm dừng Pomodoro' : 'Start / Pause Pomodoro (Time tab)'}</span><kbd class="px-1.5 py-0.5 rounded bg-white dark:bg-slate-900 border font-mono text-[10px]">Space</kbd></div>
+              <div class="flex justify-between"><span>${isVi ? 'Bật / Tắt chế độ riêng tư' : 'Toggle Privacy Blur'}</span><kbd class="px-1.5 py-0.5 rounded bg-white dark:bg-slate-900 border font-mono text-[10px]">Shift + P</kbd></div>
+              <div class="flex justify-between"><span>${isVi ? 'Mở bảng này / Đóng hộp thoại' : 'Open this panel / Close modal'}</span><kbd class="px-1.5 py-0.5 rounded bg-white dark:bg-slate-900 border font-mono text-[10px]">? / Esc</kbd></div>
+            </div>
+          </div>
+        </div>
+      `);
+
+      document.getElementById('btn-exp-json').addEventListener('click', () => {
+        const payload = {
+          exportedAt: new Date().toISOString(),
+          accountEmail: state.account?.email,
+          tasks: state.tasks,
+          transactions: state.transactions,
+          budgets: state.budgets,
+          privateGoals: state.privateGoals,
+          routines: state.routines,
+          recurringMoney: state.recurringMoney,
+          settings: state.settings
+        };
+        downloadFile(`egglife-backup-${todayStr()}.json`, JSON.stringify(payload, null, 2), 'application/json');
+        showToast(t('msgSaved'));
+      });
+
+      document.getElementById('inp-imp-json').addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const d = JSON.parse(String(reader.result || '{}'));
+            if (!Array.isArray(d.tasks) && !Array.isArray(d.transactions)) {
+              showToast(t('msgInvalidBackup'), 'error');
+              return;
+            }
+            const patch = {};
+            if (Array.isArray(d.tasks)) patch.tasks = d.tasks;
+            if (Array.isArray(d.transactions)) patch.transactions = d.transactions;
+            if (d.budgets && typeof d.budgets === 'object') patch.budgets = d.budgets;
+            if (Array.isArray(d.privateGoals)) patch.privateGoals = d.privateGoals;
+            if (Array.isArray(d.routines)) patch.routines = d.routines;
+            if (Array.isArray(d.recurringMoney)) patch.recurringMoney = d.recurringMoney;
+            if (d.settings && typeof d.settings === 'object') patch.settings = { ...state.settings, ...d.settings };
+            persistVault(patch);
+            showToast(t('msgRestored'));
+            closeModal();
+          } catch {
+            showToast(t('msgInvalidBackup'), 'error');
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById('btn-exp-tx-csv').addEventListener('click', () => {
+        const rows = [['Date', 'Type', 'Category', 'Amount', 'Currency', 'Note']];
+        state.transactions.forEach(tx => rows.push([tx.date, tx.type, tx.category, tx.amount, state.settings.currency, tx.note || '']));
+        const csv = '\uFEFF' + rows.map(r => r.map(toCsvCell).join(',')).join('\n');
+        downloadFile(`egglife-transactions-${todayStr()}.csv`, csv, 'text/csv;charset=utf-8');
+      });
+
+      document.getElementById('btn-exp-tasks-csv').addEventListener('click', () => {
+        const rows = [['Date', 'Start', 'End', 'Hours', 'Category', 'Title', 'Completed']];
+        state.tasks.forEach(tk => rows.push([tk.date, tk.startTime || '', tk.endTime || '', tk.hours, tk.category, tk.title, tk.completed ? 'Yes' : 'No']));
+        const csv = '\uFEFF' + rows.map(r => r.map(toCsvCell).join(',')).join('\n');
+        downloadFile(`egglife-tasks-${todayStr()}.csv`, csv, 'text/csv;charset=utf-8');
+      });
+    }
+
+    // =========================================================================
+    // 15. LAPTOP APP MODE (PWA MANIFEST + INSTALL HANDLER) & BOOT
     // =========================================================================
     function initAppMode() {
       try {
@@ -2393,15 +3071,12 @@
       openModal(t('appModeTitle'), `
         <div class="space-y-3 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
           <p>${isVi
-            ? 'Khi bạn đưa file <strong>egglife_hub.html</strong> lên <strong>Firebase Hosting</strong> hoặc <strong>GitHub Pages</strong> (miễn phí), bạn có thể cài nó như một ứng dụng độc lập trên laptop (không có thanh địa chỉ trình duyệt):'
-            : 'Once you host <strong>egglife_hub.html</strong> for free on <strong>Firebase Hosting</strong> or <strong>GitHub Pages</strong>, you can install it as a standalone desktop app on your laptop (no browser bar):'}</p>
+            ? 'Khi mở <strong>index.html</strong> trên <strong>GitHub Pages</strong> hoặc <strong>Firebase Hosting</strong> (miễn phí), bạn có thể cài nó như một ứng dụng độc lập trên laptop (không có thanh địa chỉ trình duyệt):'
+            : 'When viewing your live <strong>index.html</strong> on <strong>GitHub Pages</strong> or <strong>Firebase Hosting</strong> (free), you can install it as a standalone desktop app on your laptop (no browser bar):'}</p>
           <div class="p-3 rounded-xl bg-eggshell-50 dark:bg-slate-800/70 border border-eggshell-200 dark:border-slate-700 space-y-1.5 text-[11px]">
             <p><strong>Chrome:</strong> ${isVi ? 'Mở link web → Nhấn menu (⋮) → <strong>Truyền, lưu và chia sẻ</strong> → <strong>Cài đặt trang dưới dạng ứng dụng</strong>.' : 'Open your live URL → Menu (⋮) → <strong>Cast, save, and share</strong> → <strong>Install page as app</strong>.'}</p>
             <p><strong>Edge:</strong> ${isVi ? 'Mở link web → Nhấn menu (⋯) → <strong>Ứng dụng</strong> → <strong>Cài đặt trang này dưới dạng ứng dụng</strong>.' : 'Open your live URL → Menu (⋯) → <strong>Apps</strong> → <strong>Install this site as an app</strong>.'}</p>
           </div>
-          <p class="text-[11px] text-slate-400">${isVi
-            ? 'Mẹo: Xem file hướng dẫn <strong>egglife_hosting_guide.md</strong> để triển khai miễn phí trong 3 phút.'
-            : 'Tip: Check <strong>egglife_hosting_guide.md</strong> for the 3-minute free deployment steps.'}</p>
         </div>
       `);
     }
