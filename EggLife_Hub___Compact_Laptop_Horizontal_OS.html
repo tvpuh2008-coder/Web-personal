@@ -1,0 +1,2414 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#F59E0B" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="EggLife Hub" />
+  <link id="dynamic-manifest" rel="manifest" />
+  <title>EggLife Hub — Time, Money &amp; Goal</title>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            eggshell: { 50: '#FDFCFA', 100: '#FAF8F5', 200: '#F3EFE8', 300: '#E6DFD3' },
+            yolk: { 400: '#FBBF24', 500: '#F59E0B', 600: '#D97706' }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .snappy {
+      transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease, opacity 140ms ease;
+    }
+    .privacy-active .privacy-blur {
+      filter: blur(6px);
+      user-select: none;
+    }
+    .privacy-blur { transition: filter 140ms ease; }
+
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.55); }
+  </style>
+</head>
+
+<body class="bg-eggshell-100 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen snappy text-xs">
+
+  <!-- ==================== TOAST CONTAINER ==================== -->
+  <div id="toast-container" class="fixed top-3 right-3 z-[120] flex flex-col gap-1.5 max-w-xs w-[calc(100%-1.5rem)] pointer-events-none"></div>
+
+  <!-- ==================== AUTHENTICATION SCREEN ==================== -->
+  <div id="auth-screen" class="min-h-screen flex flex-col items-center justify-center p-4 bg-gradient-to-br from-eggshell-100 via-amber-50/30 to-eggshell-200 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
+    <!-- Top Utility Bar -->
+    <div class="w-full max-w-sm flex items-center justify-between mb-3">
+      <div class="px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-eggshell-300 dark:border-slate-800 flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 shadow-sm">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+        <span id="auth-cloud-text">Connecting...</span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button id="auth-lang-btn" type="button" class="px-2 py-1 rounded-full bg-white dark:bg-slate-900 border border-eggshell-300 dark:border-slate-800 text-[11px] font-bold text-slate-700 dark:text-slate-200 hover:border-yolk-500 snappy shadow-sm">EN | vi</button>
+        <button id="auth-theme-btn" type="button" class="p-1.5 rounded-full bg-white dark:bg-slate-900 border border-eggshell-300 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-yolk-500 snappy shadow-sm"></button>
+      </div>
+    </div>
+
+    <!-- Compact Auth Card -->
+    <div class="w-full max-w-sm bg-white dark:bg-slate-900 rounded-2xl shadow-lg border border-eggshell-300/80 dark:border-slate-800 p-6">
+      <div class="flex flex-col items-center text-center mb-4">
+        <div class="w-11 h-11 rounded-xl bg-amber-50 dark:bg-amber-500/10 flex items-center justify-center mb-2 border border-amber-200/70 dark:border-amber-500/20">
+          <svg class="w-7 h-7" viewBox="0 0 64 64" fill="none">
+            <path d="M32 8C21 8 14 23 14 36C14 47.0457 22.0589 54 32 54C41.9411 54 50 47.0457 50 36C50 23 43 8 32 8Z" fill="#FEF3C7" stroke="#D97706" stroke-width="3"/>
+            <circle cx="32" cy="36" r="10" fill="#F59E0B"/>
+            <circle cx="29" cy="33" r="2.5" fill="#FEF3C7" opacity="0.85"/>
+          </svg>
+        </div>
+        <h1 class="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">EggLife Hub</h1>
+        <p id="auth-subtitle" class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5"></p>
+      </div>
+
+      <!-- Mode Tabs -->
+      <div class="grid grid-cols-2 bg-eggshell-100 dark:bg-slate-800 p-0.5 rounded-xl mb-4">
+        <button id="tab-signin" type="button" class="py-1.5 text-xs font-semibold rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm snappy"></button>
+        <button id="tab-request" type="button" class="py-1.5 text-xs font-semibold rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white snappy"></button>
+      </div>
+
+      <div id="auth-message" class="hidden mb-3 p-2.5 rounded-xl text-[11px] font-medium border"></div>
+
+      <form id="auth-form" class="space-y-2.5">
+        <div id="request-name-wrap" class="hidden">
+          <label id="lbl-name" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1"></label>
+          <input id="auth-name" type="text" class="w-full px-3 py-2 rounded-xl bg-eggshell-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-yolk-500" />
+        </div>
+        <div>
+          <label id="lbl-email" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1"></label>
+          <input id="auth-email" type="email" required class="w-full px-3 py-2 rounded-xl bg-eggshell-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-yolk-500" />
+        </div>
+        <div>
+          <label id="lbl-password" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1"></label>
+          <input id="auth-password" type="password" required minlength="6" class="w-full px-3 py-2 rounded-xl bg-eggshell-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-yolk-500" />
+        </div>
+        <div id="request-reason-wrap" class="hidden">
+          <label id="lbl-reason" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1"></label>
+          <input id="auth-reason" type="text" class="w-full px-3 py-2 rounded-xl bg-eggshell-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-yolk-500" />
+        </div>
+        <div id="request-invite-wrap" class="hidden">
+          <label id="lbl-invite" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1"></label>
+          <input id="auth-invite" type="text" class="w-full px-3 py-2 rounded-xl bg-eggshell-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono uppercase focus:outline-none focus:ring-2 focus:ring-yolk-500" />
+        </div>
+        <button id="auth-submit-btn" type="submit" class="w-full py-2.5 rounded-xl bg-yolk-500 hover:bg-yolk-600 text-white font-semibold text-xs shadow-sm snappy flex items-center justify-center gap-1.5"></button>
+      </form>
+
+      <div class="relative my-3.5">
+        <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-slate-200 dark:border-slate-800"></div></div>
+        <div class="relative flex justify-center text-[10px]"><span id="auth-or-text" class="px-2 bg-white dark:bg-slate-900 text-slate-400"></span></div>
+      </div>
+
+      <button id="btn-admin-demo" type="button" class="w-full py-2 px-3 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 hover:bg-indigo-100 dark:hover:bg-indigo-500/25 border border-indigo-200 dark:border-indigo-500/30 text-indigo-700 dark:text-indigo-300 text-xs font-semibold snappy flex items-center justify-center gap-1.5"></button>
+      <p id="auth-hint" class="mt-2.5 text-[10px] text-center text-slate-400 dark:text-slate-500 leading-relaxed"></p>
+    </div>
+  </div>
+
+  <!-- ==================== ULTRA-COMPACT LAPTOP HORIZONTAL SHELL ==================== -->
+  <div id="app-shell" class="hidden min-h-screen flex flex-col">
+
+    <!-- Sticky Compact Top Header (h-12) -->
+    <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-eggshell-300/80 dark:border-slate-800">
+      <div class="max-w-[1440px] mx-auto px-3 h-12 flex items-center justify-between gap-2">
+        <!-- Left: Brand -->
+        <div class="flex items-center gap-2 shrink-0">
+          <svg class="w-6 h-6" viewBox="0 0 64 64" fill="none">
+            <path d="M32 8C21 8 14 23 14 36C14 47.0457 22.0589 54 32 54C41.9411 54 50 47.0457 50 36C50 23 43 8 32 8Z" fill="#FEF3C7" stroke="#D97706" stroke-width="3"/>
+            <circle cx="32" cy="36" r="10" fill="#F59E0B"/>
+          </svg>
+          <span class="font-extrabold text-sm tracking-tight text-slate-900 dark:text-white">EggLife</span>
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500" title="Live Cloud Sync"></span>
+        </div>
+
+        <!-- Center: Strictly 3 Compact Horizontal Pill Tabs -->
+        <nav id="main-nav" class="flex items-center gap-1 bg-eggshell-100 dark:bg-slate-800/90 p-0.5 rounded-xl border border-eggshell-200 dark:border-slate-700/60"></nav>
+
+        <!-- Right: Compact Utility Controls -->
+        <div class="flex items-center gap-1.5 shrink-0">
+          <div id="header-streak-pill" class="px-2 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200/80 dark:border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold flex items-center gap-1" title="Online Streak">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+            <span id="header-streak-text">🔥 1d</span>
+          </div>
+          <button id="header-members-btn" class="hidden px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-500/15 hover:bg-amber-100 dark:hover:bg-amber-500/25 border border-amber-200/80 dark:border-amber-500/30 text-yolk-600 dark:text-yolk-400 text-[11px] font-bold snappy flex items-center gap-1"></button>
+          <button id="header-install-btn" title="Laptop App Mode" class="px-2 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-500/15 hover:bg-indigo-100 dark:hover:bg-indigo-500/25 border border-indigo-200/80 dark:border-indigo-500/30 text-indigo-700 dark:text-indigo-300 text-[11px] font-bold snappy flex items-center gap-1"></button>
+          <button id="header-lang-btn" class="px-2 py-1 rounded-lg bg-eggshell-100 dark:bg-slate-800 hover:bg-eggshell-200 dark:hover:bg-slate-700 text-[11px] font-bold text-slate-700 dark:text-slate-200 snappy">EN | vi</button>
+          <button id="header-privacy-btn" title="Privacy Mode (Shift+P)" class="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-eggshell-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 snappy"></button>
+          <button id="header-theme-btn" title="Dark / Light Mode" class="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-eggshell-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 snappy"></button>
+          <button id="header-logout-btn" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-rose-50 dark:hover:bg-rose-950/60 hover:text-rose-600 dark:hover:text-rose-400 text-slate-700 dark:text-slate-200 snappy flex items-center gap-1.5 text-[11px] font-semibold"></button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Dense Laptop Workspace -->
+    <main id="main-content" class="flex-1 max-w-[1440px] w-full mx-auto px-3 py-3"></main>
+  </div>
+
+  <!-- ==================== UNIVERSAL MODAL ==================== -->
+  <div id="modal-backdrop" class="hidden fixed inset-0 z-50 bg-slate-900/55 flex items-center justify-center p-3 overflow-y-auto">
+    <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-eggshell-300 dark:border-slate-800 overflow-hidden my-auto">
+      <div class="px-4 py-3 border-b border-eggshell-200 dark:border-slate-800 flex items-center justify-between">
+        <h3 id="modal-title" class="text-sm font-bold text-slate-900 dark:text-white">Modal</h3>
+        <button id="modal-close-btn" class="p-1 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-eggshell-100 dark:hover:bg-slate-800 snappy"></button>
+      </div>
+      <div id="modal-body" class="p-4 max-h-[82vh] overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- ==================== FIREBASE & APP LOGIC ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, doc, getDoc, getDocs, setDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================================
+    // 1. FIREBASE CONFIGURATION (CONNECTED TO egglife-29032 FOR LIVE HOSTING)
+    // =========================================================================
+    const MANUAL_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyAul1BjkPrFMc74wd_rH-HZgOZRa2AAPUU",
+      authDomain: "egglife-29032.firebaseapp.com",
+      projectId: "egglife-29032",
+      storageBucket: "egglife-29032.firebasestorage.app",
+      messagingSenderId: "1077192917905",
+      appId: "1:1077192917905:web:d4f8443d7ef1790501d030",
+      measurementId: "G-R20KM2KLMD"
+    };
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'egglife-hub-v4';
+    const firebaseConfig = typeof __firebase_config !== 'undefined'
+      ? JSON.parse(__firebase_config)
+      : MANUAL_FIREBASE_CONFIG;
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let fbReady = false;
+    let fbUser = null;
+
+    // Firestore collection/document references (Rule 1 compliant)
+    const accountsCol = () => collection(db, 'artifacts', appId, 'public', 'data', 'egglife_accounts');
+    const accountDoc = (id) => doc(db, 'artifacts', appId, 'public', 'data', 'egglife_accounts', id);
+    const vaultDoc = (id) => doc(db, 'artifacts', appId, 'public', 'data', 'egglife_vaults', id);
+    const sharedDoc = () => doc(db, 'artifacts', appId, 'public', 'data', 'egglife_shared', 'hub');
+
+    // =========================================================================
+    // 2. INLINE ZERO-OVERHEAD SVG ICONS
+    // =========================================================================
+    const SVG_PATHS = {
+      clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+      wallet: '<path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/>',
+      target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',
+      users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+      shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+      sparkles: '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/>',
+      eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>',
+      eyeOff: '<path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-6.5 0-10-7-10-7a18.4 18.4 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c6.5 0 10 7 10 7a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/>',
+      moon: '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>',
+      sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
+      logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>',
+      plus: '<path d="M12 5v14M5 12h14"/>',
+      pencil: '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+      trash: '<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+      x: '<path d="M18 6L6 18M6 6l12 12"/>',
+      flame: '<path d="M12 2c.5 3.5-2 5.5-2 8.5a4 4 0 0 0 8 0c0-3.5-2.5-6-6-8.5z"/><path d="M8.5 14.5A3.5 3.5 0 0 0 12 18a3.5 3.5 0 0 0 3.5-3.5"/>',
+      crown: '<path d="M2 18h20L20 7l-5 4-3-6-3 6-5-4-2 11z"/>',
+      chevL: '<path d="M15 18l-6-6 6-6"/>',
+      chevR: '<path d="M9 18l6-6-6-6"/>',
+      monitor: '<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>'
+    };
+    const ico = (name, cls = 'w-3.5 h-3.5') =>
+      `<svg class="${cls} shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${SVG_PATHS[name] || ''}</svg>`;
+
+    // =========================================================================
+    // 3. BILINGUAL DICTIONARY (ENGLISH / VIETNAMESE)
+    // =========================================================================
+    const I18N = {
+      en: {
+        cloudConnecting: 'Connecting...',
+        cloudReady: 'Live Cloud Sync Ready',
+        cloudError: 'Cloud offline — check network',
+        signIn: 'Sign In',
+        requestJoin: 'Request to Join',
+        fullName: 'Full Name',
+        fullNamePh: 'e.g., Alex Nguyen',
+        gmail: 'Gmail Address',
+        gmailPh: 'name@gmail.com',
+        password: 'Password',
+        passwordPh: 'At least 6 characters',
+        reason: 'Note to Admin',
+        reasonPh: 'e.g., Study partner / family',
+        inviteCodeLbl: 'Room Invite Code',
+        inviteCodePh: 'Optional (if Admin set one)',
+        signInBtn: 'Sign In to Hub',
+        requestBtn: 'Submit Join Request',
+        orQuick: 'instant demo',
+        demoBtn: 'Quick Admin Demo (Pre-populated)',
+        authHint: 'First Gmail registered becomes Admin. New accounts need Admin approval.',
+        navTime: 'Time Manage',
+        navMoney: 'Money Manage',
+        navGoal: 'Goal',
+        membersBtn: 'Members',
+        appModeBtn: 'App Mode',
+        appModeTitle: 'Laptop App Mode (Standalone Window)',
+        signOut: 'Lock',
+        bar24Title: '24-Hour Allocation',
+        usedOf24: 'Used',
+        freeOf24: 'Free',
+        viewDay: 'Day (24h)',
+        viewWeek: 'Week (7d)',
+        viewMonth: 'Month',
+        todayBtn: 'Today',
+        addTask: 'Task',
+        noTasksDay: 'No tasks scheduled for this day.',
+        heatmapTitle: 'Monthly Active Heatmap',
+        activeDays6h: '6h+ Active Days',
+        pomoTitle: 'Pomodoro Focus',
+        pomoFocus: '25m Focus',
+        pomoShort: '5m Short',
+        pomoLong: '15m Long',
+        start: 'Start',
+        pause: 'Pause',
+        reset: 'Reset',
+        sessionsDone: 'done',
+        autoLogStudy: 'Auto-log to Shared Study',
+        studyRoomTitle: 'Shared Study Room',
+        logStudy: 'Log Study',
+        noStudyLogs: 'No study sessions logged yet.',
+        onlineNow: 'Online',
+        offlineNow: 'Offline',
+        moneyPrivateBadge: 'Private to your Gmail',
+        netBalance: 'Net Balance',
+        income: 'Income',
+        expenses: 'Expenses',
+        savingsRate: 'Savings Rate',
+        addTx: 'Transaction',
+        setBudget: 'Budget',
+        expenseBreakdown: 'Expense Breakdown',
+        monthlyBudgets: 'Monthly Budgets',
+        noBudgets: 'No category budgets set yet.',
+        overBudget: 'Over!',
+        transactions: 'Transactions',
+        searchNotesPh: 'Search notes or category...',
+        allCats: 'All Categories',
+        noTx: 'No transactions for this month.',
+        moneyGoalsSummary: 'Money Goals Progress',
+        adminGoalsTitle: 'Admin Goals',
+        adminGoalsSub: 'Pinned by Admin • Visible to all',
+        sharedGoalsTitle: 'Shared Goals',
+        sharedGoalsSub: 'Live team milestones & savings',
+        privateGoalsTitle: 'Private Goals',
+        privateGoalsSub: 'Only visible to your Gmail',
+        addGoal: 'Goal',
+        noGoals: 'No goals yet.',
+        targetLbl: 'Target',
+        milestonesLbl: 'Milestones',
+        moneyCountLbl: 'Money Count',
+        addAmountPh: '+ Amount',
+        membersModalTitle: 'Admin Member Access',
+        slotsUsed: 'Approved',
+        simRequest: 'Simulate Request',
+        hubSettingsTitle: 'Hub Access Settings',
+        maxAccountsLbl: 'Max Accounts',
+        unlimitedLbl: 'Unlimited (∞)',
+        roomCodeLbl: 'Room Invite Code (optional)',
+        roomCodePh: 'Leave blank for open requests',
+        saveSettingsBtn: 'Save Limit',
+        pendingTitle: 'Pending Requests',
+        noPending: 'No pending requests.',
+        approvedTitle: 'Approved Members',
+        approve: 'Approve',
+        deny: 'Deny',
+        revoke: 'Revoke',
+        owner: 'Admin',
+        save: 'Save',
+        titleLbl: 'Title',
+        dateLbl: 'Date',
+        startLbl: 'Start',
+        endLbl: 'End',
+        hoursLbl: 'Hours',
+        categoryLbl: 'Category',
+        typeLbl: 'Type',
+        amountLbl: 'Amount',
+        noteLbl: 'Note',
+        goalModeLbl: 'Goal Tracking Mode',
+        modeMoney: 'Money Count',
+        modeMilestones: 'Milestones',
+        modeBoth: 'Both (Money + Milestones)',
+        targetAmountLbl: 'Target Money',
+        savedAmountLbl: 'Current Saved',
+        milestonesLinesLbl: 'Milestones (one per line)',
+        scopeLbl: 'Scope',
+        errGmail: 'Please use a valid @gmail.com address.',
+        errExists: 'Account already exists. Please Sign In.',
+        errNotFound: 'No account found. Use "Request to Join".',
+        errWrongPw: 'Incorrect password.',
+        errPending: 'Pending Admin approval.',
+        errDenied: 'Access denied or revoked.',
+        errFull: 'Account limit reached. Ask Admin to increase the cap.',
+        errWrongInvite: 'Invalid Room Invite Code.',
+        msgReqSent: 'Join request sent! Wait for Admin approval.',
+        msgAdminCreated: 'Admin account created! Welcome to EggLife Hub.',
+        msgSignedIn: 'Signed in! Live sync active.',
+        msgDemoEntered: 'Entered Demo Workspace (Admin).',
+        msgSaved: 'Saved & synced!',
+        msgDeleted: 'Deleted.',
+        msgApproved: 'Member approved!',
+        msgDenied: 'Request denied.',
+        msgRevoked: 'Member access revoked.',
+        msgPomoDone: 'Pomodoro complete!',
+        msgSignedOut: 'Locked & signed out.'
+      },
+      vi: {
+        cloudConnecting: 'Đang kết nối...',
+        cloudReady: 'Đồng bộ đám mây sẵn sàng',
+        cloudError: 'Mất kết nối — kiểm tra mạng',
+        signIn: 'Đăng Nhập',
+        requestJoin: 'Xin Tham Gia',
+        fullName: 'Họ và tên',
+        fullNamePh: 'VD: Minh Nguyễn',
+        gmail: 'Địa chỉ Gmail',
+        gmailPh: 'ten@gmail.com',
+        password: 'Mật khẩu',
+        passwordPh: 'Tối thiểu 6 ký tự',
+        reason: 'Lời nhắn cho Admin',
+        reasonPh: 'VD: Bạn học chung / người thân',
+        inviteCodeLbl: 'Mã mời phòng (Invite Code)',
+        inviteCodePh: 'Tùy chọn (nếu Admin có cài)',
+        signInBtn: 'Đăng nhập Hub',
+        requestBtn: 'Gửi yêu cầu',
+        orQuick: 'dùng thử nhanh',
+        demoBtn: 'Admin Demo (Có sẵn dữ liệu)',
+        authHint: 'Gmail đầu tiên sẽ là Admin. Các tài khoản sau cần Admin duyệt.',
+        navTime: 'Quản Lý Thời Gian',
+        navMoney: 'Quản Lý Tiền Bạc',
+        navGoal: 'Mục Tiêu',
+        membersBtn: 'Thành viên',
+        appModeBtn: 'App Laptop',
+        appModeTitle: 'Chế Độ Ứng Dụng Laptop (Cửa Sổ Riêng)',
+        signOut: 'Khóa',
+        bar24Title: 'Phân Bổ 24 Giờ',
+        usedOf24: 'Đã dùng',
+        freeOf24: 'Còn trống',
+        viewDay: 'Ngày (24h)',
+        viewWeek: 'Tuần (7n)',
+        viewMonth: 'Tháng',
+        todayBtn: 'Hôm nay',
+        addTask: 'Việc mới',
+        noTasksDay: 'Chưa có lịch trình cho ngày này.',
+        heatmapTitle: 'Bản Đồ Nhiệt Hoạt Động Tháng',
+        activeDays6h: 'Ngày đạt 6h+',
+        pomoTitle: 'Đồng Hồ Pomodoro',
+        pomoFocus: '25p Tập trung',
+        pomoShort: '5p Nghỉ ngắn',
+        pomoLong: '15p Nghỉ dài',
+        start: 'Bắt đầu',
+        pause: 'Tạm dừng',
+        reset: 'Đặt lại',
+        sessionsDone: 'phiên',
+        autoLogStudy: 'Tự ghi vào Phòng Học Chung',
+        studyRoomTitle: 'Phòng Học Chung',
+        logStudy: 'Ghi giờ học',
+        noStudyLogs: 'Chưa có phiên học nào.',
+        onlineNow: 'Trực tuyến',
+        offlineNow: 'Ngoại tuyến',
+        moneyPrivateBadge: 'Riêng tư theo Gmail của bạn',
+        netBalance: 'Số dư ròng',
+        income: 'Thu nhập',
+        expenses: 'Chi tiêu',
+        savingsRate: 'Tỉ lệ tiết kiệm',
+        addTx: 'Giao dịch',
+        setBudget: 'Ngân sách',
+        expenseBreakdown: 'Cơ cấu chi tiêu',
+        monthlyBudgets: 'Ngân sách tháng',
+        noBudgets: 'Chưa đặt ngân sách danh mục.',
+        overBudget: 'Vượt mức!',
+        transactions: 'Lịch sử giao dịch',
+        searchNotesPh: 'Tìm ghi chú hoặc danh mục...',
+        allCats: 'Tất cả danh mục',
+        noTx: 'Chưa có giao dịch trong tháng này.',
+        moneyGoalsSummary: 'Tổng Tiến Độ Mục Tiêu Tiền',
+        adminGoalsTitle: 'Mục Tiêu Admin',
+        adminGoalsSub: 'Admin ghim • Mọi người đều thấy',
+        sharedGoalsTitle: 'Mục Tiêu Chung',
+        sharedGoalsSub: 'Cột mốc & tiết kiệm nhóm',
+        privateGoalsTitle: 'Mục Tiêu Riêng',
+        privateGoalsSub: 'Chỉ Gmail của bạn thấy',
+        addGoal: 'Mục tiêu',
+        noGoals: 'Chưa có mục tiêu nào.',
+        targetLbl: 'Hạn chót',
+        milestonesLbl: 'Cột mốc',
+        moneyCountLbl: 'Đếm tiền',
+        addAmountPh: '+ Số tiền',
+        membersModalTitle: 'Quản Lý Thành Viên (Admin)',
+        slotsUsed: 'Đã duyệt',
+        simRequest: 'Giả lập yêu cầu',
+        hubSettingsTitle: 'Cài Đặt Quyền Truy Cập Hub',
+        maxAccountsLbl: 'Giới hạn tài khoản',
+        unlimitedLbl: 'Không giới hạn (∞)',
+        roomCodeLbl: 'Mã mời phòng (tùy chọn)',
+        roomCodePh: 'Để trống nếu không cần mã',
+        saveSettingsBtn: 'Lưu cài đặt',
+        pendingTitle: 'Chờ phê duyệt',
+        noPending: 'Không có yêu cầu chờ.',
+        approvedTitle: 'Thành viên đã duyệt',
+        approve: 'Duyệt',
+        deny: 'Từ chối',
+        revoke: 'Thu hồi',
+        owner: 'Admin',
+        save: 'Lưu lại',
+        titleLbl: 'Tiêu đề',
+        dateLbl: 'Ngày',
+        startLbl: 'Bắt đầu',
+        endLbl: 'Kết thúc',
+        hoursLbl: 'Số giờ',
+        categoryLbl: 'Danh mục',
+        typeLbl: 'Loại',
+        amountLbl: 'Số tiền',
+        noteLbl: 'Ghi chú',
+        goalModeLbl: 'Chế độ theo dõi',
+        modeMoney: 'Đếm tiền (Money Count)',
+        modeMilestones: 'Cột mốc (Milestones)',
+        modeBoth: 'Cả hai (Tiền + Cột mốc)',
+        targetAmountLbl: 'Số tiền mục tiêu',
+        savedAmountLbl: 'Đã tích lũy',
+        milestonesLinesLbl: 'Cột mốc (mỗi dòng 1 mục)',
+        scopeLbl: 'Phạm vi',
+        errGmail: 'Vui lòng dùng địa chỉ @gmail.com hợp lệ.',
+        errExists: 'Tài khoản đã tồn tại. Hãy Đăng nhập.',
+        errNotFound: 'Không tìm thấy tài khoản. Hãy chọn "Xin Tham Gia".',
+        errWrongPw: 'Sai mật khẩu.',
+        errPending: 'Đang chờ Admin phê duyệt.',
+        errDenied: 'Bị từ chối hoặc đã thu hồi.',
+        errFull: 'Đã đạt giới hạn tài khoản. Liên hệ Admin để mở rộng.',
+        errWrongInvite: 'Mã mời phòng không chính xác.',
+        msgReqSent: 'Đã gửi yêu cầu! Chờ Admin duyệt.',
+        msgAdminCreated: 'Đã tạo tài khoản Admin! Chào mừng đến EggLife Hub.',
+        msgSignedIn: 'Đăng nhập thành công! Đang đồng bộ.',
+        msgDemoEntered: 'Đã vào bản Demo (Quyền Admin).',
+        msgSaved: 'Đã lưu & đồng bộ!',
+        msgDeleted: 'Đã xóa.',
+        msgApproved: 'Đã duyệt thành viên!',
+        msgDenied: 'Đã từ chối yêu cầu.',
+        msgRevoked: 'Đã thu hồi quyền truy cập.',
+        msgPomoDone: 'Hoàn thành phiên Pomodoro!',
+        msgSignedOut: 'Đã khóa & đăng xuất.'
+      }
+    };
+
+    // =========================================================================
+    // 4. APPLICATION STATE & CONSTANTS
+    // =========================================================================
+    const CURRENCY_SYMBOLS = { USD: '$', VND: '₫', EUR: '€', GBP: '£', JPY: '¥' };
+    const TASK_CATS = ['Work', 'Study', 'Health', 'Personal'];
+    const TASK_CAT_COLORS = {
+      Work: '#6366F1',
+      Study: '#F59E0B',
+      Health: '#10B981',
+      Personal: '#EC4899'
+    };
+    const EXPENSE_CATS = ['Housing', 'Food', 'Transport', 'Bills', 'Entertainment', 'Health', 'Savings', 'Other'];
+    const ALL_FIN_CATS = ['Salary', 'Freelance', 'Housing', 'Food', 'Transport', 'Bills', 'Entertainment', 'Health', 'Savings', 'Other'];
+    const CHART_PALETTE = ['#F59E0B', '#10B981', '#6366F1', '#F43F5E', '#0EA5E9', '#8B5CF6', '#EC4899', '#64748B'];
+
+    const todayStr = () => {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    };
+
+    const state = {
+      lang: 'en',
+      darkMode: false,
+      privacyMode: false,
+      account: null, // { accountId, email, displayName, role, isDemo }
+      activeTab: 'time', // 'time' | 'money' | 'goal'
+      timeView: 'day', // 'day' | 'week' | 'month'
+      selectedDate: todayStr(),
+      tasks: [],
+      transactions: [],
+      budgets: {},
+      privateGoals: [],
+      settings: { currency: 'USD', focusSessions: 0, autoLogStudy: true },
+      sharedStudyLogs: [],
+      sharedGoals: [],
+      adminGoals: [],
+      hubConfig: { maxAccounts: 4, inviteCode: '' },
+      allAccounts: [],
+      heatmapMonth: todayStr().slice(0, 7),
+      financeMonth: todayStr().slice(0, 7),
+      financeSearch: '',
+      financeCatFilter: 'All',
+      timer: { mode: 'focus', secondsLeft: 25 * 60, totalSeconds: 25 * 60, running: false, intervalId: null },
+      heartbeatId: null,
+      unsubs: [],
+      membersModalOpen: false,
+      deferredInstallPrompt: null
+    };
+
+    const getMaxAccounts = () => Number(state.hubConfig?.maxAccounts ?? 4);
+    const formatMaxCap = () => (getMaxAccounts() === 0 ? '∞' : String(getMaxAccounts()));
+    const t = (k) => (I18N[state.lang] && I18N[state.lang][k]) || I18N.en[k] || k;
+
+    // =========================================================================
+    // 5. UTILITIES (CRYPTO, DATES, FORMATTING, CHIME, TOASTS)
+    // =========================================================================
+    async function sha256Hex(str) {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+    function generateSalt() {
+      const b = new Uint8Array(12);
+      crypto.getRandomValues(b);
+      return Array.from(b).map(x => x.toString(16).padStart(2, '0')).join('');
+    }
+    const uid = () => (crypto.randomUUID ? crypto.randomUUID() : 'id_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8));
+
+    function escapeHtml(s = '') {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function formatCurrency(val) {
+      const cur = state.settings.currency || 'USD';
+      const sym = CURRENCY_SYMBOLS[cur] || '$';
+      const n = Number(val) || 0;
+      const formatted = (cur === 'VND' || cur === 'JPY')
+        ? Math.round(n).toLocaleString()
+        : n.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+      return `${sym}${formatted}`;
+    }
+
+    function addDays(dateStr, delta) {
+      const d = new Date(dateStr + 'T00:00:00');
+      d.setDate(d.getDate() + delta);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function shiftMonth(ym, delta) {
+      const [y, m] = ym.split('-').map(Number);
+      const d = new Date(y, m - 1 + delta, 1);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function getWeekDates(dateStr) {
+      const d = new Date(dateStr + 'T00:00:00');
+      const day = d.getDay();
+      const diff = day === 0 ? -6 : 1 - day;
+      d.setDate(d.getDate() + diff);
+      return Array.from({ length: 7 }, (_, i) => {
+        const x = new Date(d);
+        x.setDate(d.getDate() + i);
+        return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
+      });
+    }
+
+    function calcHoursFromTimes(start, end, fallback = 1) {
+      if (start && end) {
+        const [sh, sm] = start.split(':').map(Number);
+        const [eh, em] = end.split(':').map(Number);
+        const diff = ((eh * 60 + em) - (sh * 60 + sm)) / 60;
+        if (diff > 0) return Math.round(diff * 100) / 100;
+      }
+      return Math.max(0.25, Number(fallback) || 1);
+    }
+
+    function getDayHours(dateStr) {
+      return state.tasks
+        .filter(tk => tk.date === dateStr)
+        .reduce((sum, tk) => sum + (Number(tk.hours) || calcHoursFromTimes(tk.startTime, tk.endTime, 1)), 0);
+    }
+
+    function getHeatmapLevel(hours) {
+      if (hours >= 12) return { lvl: 4, bg: 'bg-emerald-700 dark:bg-emerald-400 text-white dark:text-slate-950', label: '12h+' };
+      if (hours >= 10) return { lvl: 3, bg: 'bg-emerald-500 dark:bg-emerald-500 text-white', label: '10h+' };
+      if (hours >= 8)  return { lvl: 2, bg: 'bg-emerald-400 dark:bg-emerald-600 text-white', label: '8h+' };
+      if (hours >= 6)  return { lvl: 1, bg: 'bg-emerald-200 dark:bg-emerald-800 text-emerald-900 dark:text-emerald-100', label: '6h+' };
+      return { lvl: 0, bg: 'bg-eggshell-200/80 dark:bg-slate-800 text-slate-500 dark:text-slate-400', label: '<6h' };
+    }
+
+    function calcOnlineStreak(daysArr = []) {
+      const set = new Set(Array.isArray(daysArr) ? daysArr : []);
+      if (set.size === 0) return 0;
+      let cursor = todayStr();
+      if (!set.has(cursor)) cursor = addDays(cursor, -1);
+      let streak = 0;
+      while (set.has(cursor)) {
+        streak++;
+        cursor = addDays(cursor, -1);
+      }
+      return streak;
+    }
+
+    function isMemberOnline(acc) {
+      if (!acc || !acc.lastSeen) return false;
+      return (Date.now() - Number(acc.lastSeen)) < 180000;
+    }
+
+    function playChime() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        [523.25, 659.25, 783.99].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.12);
+          gain.gain.setValueAtTime(0.12, ctx.currentTime + i * 0.12);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.12 + 0.4);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.12);
+          osc.stop(ctx.currentTime + i * 0.12 + 0.42);
+        });
+      } catch (e) {}
+    }
+
+    function showToast(msg, type = 'success') {
+      const c = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const cls = type === 'error'
+        ? 'bg-rose-600 text-white'
+        : type === 'info'
+        ? 'bg-yolk-500 text-white'
+        : 'bg-slate-900 dark:bg-white text-white dark:text-slate-900';
+      el.className = `pointer-events-auto px-3 py-2 rounded-xl shadow-lg text-[11px] font-semibold ${cls} snappy`;
+      el.textContent = msg;
+      c.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 180); }, 2600);
+    }
+
+    // =========================================================================
+    // 6. FIREBASE SYNC & PRESENCE HEARTBEAT
+    // =========================================================================
+    async function initFirebase() {
+      const badge = document.getElementById('auth-cloud-text');
+      try {
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          fbUser = (await signInWithCustomToken(auth, __initial_auth_token)).user;
+        } else {
+          fbUser = (await signInAnonymously(auth)).user;
+        }
+        fbReady = true;
+        try {
+          const sh = await getDoc(sharedDoc());
+          if (sh.exists() && sh.data().hubConfig) {
+            state.hubConfig = { ...state.hubConfig, ...sh.data().hubConfig };
+          }
+        } catch (e) {}
+        if (badge) badge.textContent = t('cloudReady');
+        renderAuthText();
+      } catch (err) {
+        console.error('Firebase init error:', err);
+        if (badge) badge.textContent = t('cloudError');
+      }
+    }
+
+    async function persistVault(partial) {
+      if (!fbUser || !state.account) return;
+      try {
+        await setDoc(vaultDoc(state.account.accountId), { ...partial, updatedAt: Date.now() }, { merge: true });
+      } catch (e) {
+        console.error('Vault write error:', e);
+        showToast('Sync error', 'error');
+      }
+    }
+
+    async function persistShared(partial) {
+      if (!fbUser || !state.account) return;
+      try {
+        await setDoc(sharedDoc(), { ...partial, updatedAt: Date.now() }, { merge: true });
+      } catch (e) {
+        console.error('Shared write error:', e);
+        showToast('Sync error', 'error');
+      }
+    }
+
+    async function pingPresence() {
+      if (!fbUser || !state.account) return;
+      try {
+        const ref = accountDoc(state.account.accountId);
+        const snap = await getDoc(ref);
+        const curDays = snap.exists() && Array.isArray(snap.data().onlineDays) ? snap.data().onlineDays : [];
+        const td = todayStr();
+        const nextDays = curDays.includes(td) ? curDays : [...curDays, td].slice(-90);
+        await setDoc(ref, { lastSeen: Date.now(), onlineDays: nextDays }, { merge: true });
+      } catch (e) {}
+    }
+
+    function startPresenceHeartbeat() {
+      stopPresenceHeartbeat();
+      pingPresence();
+      state.heartbeatId = setInterval(() => {
+        if (document.visibilityState === 'visible') pingPresence();
+      }, 60000);
+    }
+
+    function stopPresenceHeartbeat() {
+      if (state.heartbeatId) {
+        clearInterval(state.heartbeatId);
+        state.heartbeatId = null;
+      }
+    }
+
+    function attachListeners() {
+      state.unsubs.forEach(u => u());
+      state.unsubs = [];
+      if (!fbUser || !state.account) return;
+
+      // 1. Private Vault Listener
+      state.unsubs.push(onSnapshot(vaultDoc(state.account.accountId), (snap) => {
+        if (snap.exists()) {
+          const d = snap.data();
+          state.tasks = Array.isArray(d.tasks) ? d.tasks : [];
+          state.transactions = Array.isArray(d.transactions) ? d.transactions : [];
+          state.budgets = d.budgets && typeof d.budgets === 'object' ? d.budgets : {};
+          state.privateGoals = Array.isArray(d.privateGoals) ? d.privateGoals : [];
+          if (d.settings) state.settings = { ...state.settings, ...d.settings };
+        }
+        renderActiveView();
+      }, (err) => console.error('Vault listener error:', err)));
+
+      // 2. Shared Hub Listener
+      state.unsubs.push(onSnapshot(sharedDoc(), (snap) => {
+        if (snap.exists()) {
+          const d = snap.data();
+          state.sharedStudyLogs = Array.isArray(d.studyLogs) ? d.studyLogs : [];
+          state.sharedGoals = Array.isArray(d.sharedGoals) ? d.sharedGoals : [];
+          state.adminGoals = Array.isArray(d.adminGoals) ? d.adminGoals : [];
+          if (d.hubConfig) state.hubConfig = { ...state.hubConfig, ...d.hubConfig };
+        }
+        updateMembersButton();
+        if (state.membersModalOpen) openMembersModal();
+        renderActiveView();
+      }, (err) => console.error('Shared listener error:', err)));
+
+      // 3. Accounts Directory Listener
+      state.unsubs.push(onSnapshot(accountsCol(), (snap) => {
+        state.allAccounts = snap.docs.map(d => d.data());
+        const me = state.allAccounts.find(a => a.accountId === state.account?.accountId);
+        if (me && me.status !== 'approved' && !state.account.isDemo) {
+          signOutWorkspace();
+          showToast(t('errDenied'), 'error');
+          return;
+        }
+        updateHeaderStreak();
+        updateMembersButton();
+        if (state.membersModalOpen) openMembersModal();
+        if (state.activeTab === 'time') renderActiveView();
+      }, (err) => console.error('Accounts listener error:', err)));
+    }
+
+    function enterWorkspace(acc) {
+      state.account = acc;
+      document.getElementById('auth-screen').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+      applyGlobalUI();
+      attachListeners();
+      startPresenceHeartbeat();
+      switchTab('time');
+    }
+
+    function signOutWorkspace() {
+      state.unsubs.forEach(u => u());
+      state.unsubs = [];
+      stopTimer();
+      stopPresenceHeartbeat();
+      state.account = null;
+      state.tasks = [];
+      state.transactions = [];
+      state.budgets = {};
+      state.privateGoals = [];
+      state.membersModalOpen = false;
+      closeModal();
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('auth-screen').classList.remove('hidden');
+      renderAuthText();
+      showToast(t('msgSignedOut'), 'info');
+    }
+
+    // =========================================================================
+    // 7. GLOBAL UI, NAV, THEME, LANGUAGE & MODAL ENGINE
+    // =========================================================================
+    function applyGlobalUI() {
+      document.documentElement.classList.toggle('dark', state.darkMode);
+      document.body.classList.toggle('privacy-active', state.privacyMode);
+
+      const langLabel = state.lang === 'en' ? 'EN | vi' : 'en | VI';
+      const authLang = document.getElementById('auth-lang-btn');
+      const hdrLang = document.getElementById('header-lang-btn');
+      if (authLang) authLang.textContent = langLabel;
+      if (hdrLang) hdrLang.textContent = langLabel;
+
+      const themeSvg = ico(state.darkMode ? 'sun' : 'moon', 'w-3.5 h-3.5');
+      const authTheme = document.getElementById('auth-theme-btn');
+      const hdrTheme = document.getElementById('header-theme-btn');
+      if (authTheme) authTheme.innerHTML = themeSvg;
+      if (hdrTheme) hdrTheme.innerHTML = themeSvg;
+
+      const privBtn = document.getElementById('header-privacy-btn');
+      if (privBtn) privBtn.innerHTML = ico(state.privacyMode ? 'eyeOff' : 'eye', 'w-3.5 h-3.5');
+
+      const logoutBtn = document.getElementById('header-logout-btn');
+      if (logoutBtn) logoutBtn.innerHTML = `${ico('logout', 'w-3.5 h-3.5')}<span>${t('signOut')}</span>`;
+
+      const installBtn = document.getElementById('header-install-btn');
+      if (installBtn) installBtn.innerHTML = `${ico('monitor', 'w-3.5 h-3.5')}<span class="hidden sm:inline">${t('appModeBtn')}</span>`;
+
+      const closeBtn = document.getElementById('modal-close-btn');
+      if (closeBtn) closeBtn.innerHTML = ico('x', 'w-4 h-4');
+
+      renderNav();
+      renderAuthText();
+      updateHeaderStreak();
+      updateMembersButton();
+    }
+
+    function renderNav() {
+      const nav = document.getElementById('main-nav');
+      if (!nav) return;
+      const items = [
+        { id: 'time', icon: 'clock', label: t('navTime') },
+        { id: 'money', icon: 'wallet', label: t('navMoney') },
+        { id: 'goal', icon: 'target', label: t('navGoal') }
+      ];
+      nav.innerHTML = items.map(it => {
+        const active = state.activeTab === it.id;
+        return `<button data-tab="${it.id}" class="px-3 py-1 rounded-lg text-[11px] font-bold flex items-center gap-1.5 snappy ${
+          active
+            ? 'bg-white dark:bg-slate-700 text-yolk-600 dark:text-yolk-400 shadow-sm'
+            : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+        }">${ico(it.icon, 'w-3.5 h-3.5')}<span>${it.label}</span></button>`;
+      }).join('');
+      nav.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      renderNav();
+      renderActiveView();
+    }
+
+    function updateHeaderStreak() {
+      const el = document.getElementById('header-streak-text');
+      if (!el || !state.account) return;
+      const me = state.allAccounts.find(a => a.accountId === state.account.accountId);
+      const streak = Math.max(1, calcOnlineStreak(me?.onlineDays));
+      el.textContent = `🔥 ${streak}d`;
+    }
+
+    function updateMembersButton() {
+      const btn = document.getElementById('header-members-btn');
+      if (!btn || !state.account) return;
+      if (state.account.role !== 'admin') {
+        btn.classList.add('hidden');
+        return;
+      }
+      const approved = state.allAccounts.filter(a => a.status === 'approved').length;
+      const pending = state.allAccounts.filter(a => a.status === 'pending').length;
+      btn.classList.remove('hidden');
+      btn.innerHTML = `${ico('users', 'w-3.5 h-3.5')}<span>${t('membersBtn')} (${approved}/${formatMaxCap()})</span>${
+        pending > 0 ? `<span class="px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[9px]">${pending}</span>` : ''
+      }`;
+    }
+
+    function toggleLang() {
+      state.lang = state.lang === 'en' ? 'vi' : 'en';
+      applyGlobalUI();
+      if (state.account) renderActiveView();
+      if (state.membersModalOpen) openMembersModal();
+    }
+    function toggleTheme() {
+      state.darkMode = !state.darkMode;
+      applyGlobalUI();
+    }
+    function togglePrivacy() {
+      state.privacyMode = !state.privacyMode;
+      applyGlobalUI();
+    }
+
+    document.getElementById('auth-lang-btn').addEventListener('click', toggleLang);
+    document.getElementById('header-lang-btn').addEventListener('click', toggleLang);
+    document.getElementById('auth-theme-btn').addEventListener('click', toggleTheme);
+    document.getElementById('header-theme-btn').addEventListener('click', toggleTheme);
+    document.getElementById('header-privacy-btn').addEventListener('click', togglePrivacy);
+    document.getElementById('header-members-btn').addEventListener('click', () => openMembersModal());
+    document.getElementById('header-install-btn').addEventListener('click', () => handleAppModeClick());
+    document.getElementById('header-logout-btn').addEventListener('click', signOutWorkspace);
+
+    document.addEventListener('keydown', (e) => {
+      if (e.shiftKey && (e.key === 'P' || e.key === 'p') && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) {
+        e.preventDefault();
+        togglePrivacy();
+      }
+    });
+
+    const modalBackdrop = document.getElementById('modal-backdrop');
+    function openModal(title, html, isMembers = false) {
+      state.membersModalOpen = isMembers;
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = html;
+      modalBackdrop.classList.remove('hidden');
+    }
+    function closeModal() {
+      state.membersModalOpen = false;
+      modalBackdrop.classList.add('hidden');
+      document.getElementById('modal-body').innerHTML = '';
+    }
+    document.getElementById('modal-close-btn').addEventListener('click', closeModal);
+    modalBackdrop.addEventListener('click', (e) => { if (e.target === modalBackdrop) closeModal(); });
+
+    // =========================================================================
+    // 8. AUTHENTICATION & ADMIN DEMO
+    // =========================================================================
+    let isRequestMode = false;
+    function setAuthMode(reqMode) {
+      isRequestMode = reqMode;
+      document.getElementById('auth-message').classList.add('hidden');
+      const activeCls = 'py-1.5 text-xs font-semibold rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm snappy';
+      const idleCls = 'py-1.5 text-xs font-semibold rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white snappy';
+      document.getElementById('tab-signin').className = reqMode ? idleCls : activeCls;
+      document.getElementById('tab-request').className = reqMode ? activeCls : idleCls;
+      document.getElementById('request-name-wrap').classList.toggle('hidden', !reqMode);
+      document.getElementById('request-reason-wrap').classList.toggle('hidden', !reqMode);
+      document.getElementById('request-invite-wrap').classList.toggle('hidden', !reqMode);
+      renderAuthText();
+    }
+
+    function renderAuthText() {
+      const badge = document.getElementById('auth-cloud-text');
+      if (badge) badge.textContent = fbReady ? t('cloudReady') : t('cloudConnecting');
+      const capStr = formatMaxCap();
+      document.getElementById('auth-subtitle').textContent = state.lang === 'vi'
+        ? `Quản Lý Thời Gian • Tiền Bạc • Mục Tiêu (Tối đa ${capStr} TK)`
+        : `Time Manage • Money Manage • Goal (Max ${capStr} Accounts)`;
+      document.getElementById('tab-signin').textContent = t('signIn');
+      document.getElementById('tab-request').textContent = t('requestJoin');
+      document.getElementById('lbl-name').textContent = t('fullName');
+      document.getElementById('auth-name').placeholder = t('fullNamePh');
+      document.getElementById('lbl-email').textContent = t('gmail');
+      document.getElementById('auth-email').placeholder = t('gmailPh');
+      document.getElementById('lbl-password').textContent = t('password');
+      document.getElementById('auth-password').placeholder = t('passwordPh');
+      document.getElementById('lbl-reason').textContent = t('reason');
+      document.getElementById('auth-reason').placeholder = t('reasonPh');
+      document.getElementById('lbl-invite').textContent = t('inviteCodeLbl');
+      document.getElementById('auth-invite').placeholder = t('inviteCodePh');
+      document.getElementById('auth-or-text').textContent = t('orQuick');
+      document.getElementById('btn-admin-demo').innerHTML = `${ico('sparkles', 'w-3.5 h-3.5')}<span>${t('demoBtn')}</span>`;
+      document.getElementById('auth-hint').textContent = t('authHint');
+      document.getElementById('auth-submit-btn').innerHTML = `${ico('shield', 'w-3.5 h-3.5')}<span>${isRequestMode ? t('requestBtn') : t('signInBtn')}</span>`;
+    }
+
+    function showAuthMsg(msg, isError = false) {
+      const box = document.getElementById('auth-message');
+      box.textContent = msg;
+      box.className = isError
+        ? 'mb-3 p-2.5 rounded-xl text-[11px] font-medium border bg-rose-50 dark:bg-rose-950/50 border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300'
+        : 'mb-3 p-2.5 rounded-xl text-[11px] font-medium border bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300';
+      box.classList.remove('hidden');
+    }
+
+    document.getElementById('tab-signin').addEventListener('click', () => setAuthMode(false));
+    document.getElementById('tab-request').addEventListener('click', () => setAuthMode(true));
+
+    document.getElementById('auth-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!fbReady) { showAuthMsg(t('cloudConnecting'), true); return; }
+
+      const email = document.getElementById('auth-email').value.toLowerCase().trim();
+      const pw = document.getElementById('auth-password').value;
+      const name = document.getElementById('auth-name').value.trim();
+      const reason = document.getElementById('auth-reason').value.trim();
+      const enteredInvite = (document.getElementById('auth-invite')?.value || '').trim().toUpperCase();
+
+      if (!email.endsWith('@gmail.com')) { showAuthMsg(t('errGmail'), true); return; }
+
+      const btn = document.getElementById('auth-submit-btn');
+      btn.disabled = true;
+      try {
+        const accountId = await sha256Hex(email);
+        const snap = await getDoc(accountDoc(accountId));
+
+        if (isRequestMode) {
+          if (snap.exists()) { showAuthMsg(t('errExists'), true); return; }
+          const allSnap = await getDocs(accountsCol());
+          const existingList = allSnap.docs.map(d => d.data());
+          const approvedCount = existingList.filter(a => a.status === 'approved').length;
+          const isFirst = existingList.length === 0;
+
+          try {
+            const sh = await getDoc(sharedDoc());
+            if (sh.exists() && sh.data().hubConfig) {
+              state.hubConfig = { ...state.hubConfig, ...sh.data().hubConfig };
+            }
+          } catch (e) {}
+
+          const maxCap = getMaxAccounts();
+          const reqCode = (state.hubConfig.inviteCode || '').trim().toUpperCase();
+          if (!isFirst && reqCode && enteredInvite !== reqCode) {
+            showAuthMsg(t('errWrongInvite'), true);
+            return;
+          }
+          if (!isFirst && maxCap > 0 && approvedCount >= maxCap) {
+            showAuthMsg(t('errFull'), true);
+            return;
+          }
+
+          const salt = generateSalt();
+          const passwordHash = await sha256Hex(`${salt}:${pw}`);
+          const displayName = name || email.split('@')[0];
+          const newAcc = {
+            accountId,
+            email,
+            displayName,
+            salt,
+            passwordHash,
+            role: isFirst ? 'admin' : 'member',
+            status: isFirst ? 'approved' : 'pending',
+            reason,
+            lastSeen: Date.now(),
+            onlineDays: [todayStr()],
+            createdAt: Date.now()
+          };
+          await setDoc(accountDoc(accountId), newAcc);
+          await setDoc(vaultDoc(accountId), {
+            tasks: [], transactions: [], budgets: {}, privateGoals: [],
+            settings: { currency: 'USD', focusSessions: 0, autoLogStudy: true },
+            updatedAt: Date.now()
+          });
+
+          if (isFirst) {
+            showToast(t('msgAdminCreated'));
+            enterWorkspace({ accountId, email, displayName, role: 'admin', isDemo: false });
+          } else {
+            showAuthMsg(t('msgReqSent'), false);
+          }
+        } else {
+          if (!snap.exists()) { showAuthMsg(t('errNotFound'), true); return; }
+          const data = snap.data();
+          const check = await sha256Hex(`${data.salt}:${pw}`);
+          if (check !== data.passwordHash) { showAuthMsg(t('errWrongPw'), true); return; }
+          if (data.status === 'pending') { showAuthMsg(t('errPending'), true); return; }
+          if (data.status !== 'approved') { showAuthMsg(t('errDenied'), true); return; }
+          showToast(t('msgSignedIn'));
+          enterWorkspace({ accountId: data.accountId, email: data.email, displayName: data.displayName, role: data.role, isDemo: false });
+        }
+      } catch (err) {
+        showAuthMsg(err.message, true);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // Quick Admin Demo
+    document.getElementById('btn-admin-demo').addEventListener('click', async () => {
+      if (!fbReady) { showAuthMsg(t('cloudConnecting'), true); return; }
+      const td = todayStr();
+      const ym = td.slice(0, 7);
+      const demoId = 'admin_demo_hub';
+      const streakDays = [0, -1, -2, -3, -4].map(d => addDays(td, d));
+
+      await setDoc(accountDoc(demoId), {
+        accountId: demoId,
+        email: 'admin.demo@gmail.com',
+        displayName: 'Alex (Admin)',
+        role: 'admin',
+        status: 'approved',
+        lastSeen: Date.now(),
+        onlineDays: streakDays,
+        createdAt: Date.now()
+      }, { merge: true });
+
+      await setDoc(accountDoc('member_demo_2'), {
+        accountId: 'member_demo_2',
+        email: 'linh.study@gmail.com',
+        displayName: 'Linh Tran',
+        role: 'member',
+        status: 'approved',
+        lastSeen: Date.now(),
+        onlineDays: [0, -1, -2].map(d => addDays(td, d)),
+        createdAt: Date.now()
+      }, { merge: true });
+
+      await setDoc(vaultDoc(demoId), {
+        tasks: [
+          { id: uid(), title: 'Deep Work: System Architecture', date: td, startTime: '08:00', endTime: '11:30', hours: 3.5, category: 'Work', completed: true },
+          { id: uid(), title: 'Algorithm & English Study', date: td, startTime: '13:30', endTime: '17:00', hours: 3.5, category: 'Study', completed: false },
+          { id: uid(), title: 'Evening Gym & Cardio', date: td, startTime: '18:00', endTime: '19:30', hours: 1.5, category: 'Health', completed: false },
+          { id: uid(), title: 'Sprint Build Day', date: `${ym}-02`, startTime: '08:00', endTime: '14:30', hours: 6.5, category: 'Work', completed: true },
+          { id: uid(), title: 'Full Study Marathon', date: `${ym}-05`, startTime: '08:00', endTime: '16:30', hours: 8.5, category: 'Study', completed: true },
+          { id: uid(), title: 'Deep Project Launch', date: `${ym}-09`, startTime: '07:30', endTime: '18:00', hours: 10.5, category: 'Work', completed: true },
+          { id: uid(), title: 'Hackathon 12h+ Focus', date: `${ym}-12`, startTime: '07:00', endTime: '19:30', hours: 12.5, category: 'Study', completed: true },
+          { id: uid(), title: 'Light Review', date: `${ym}-14`, startTime: '09:00', endTime: '12:00', hours: 3, category: 'Personal', completed: true }
+        ],
+        transactions: [
+          { id: uid(), type: 'Income', amount: 4200, category: 'Salary', date: `${ym}-01`, note: 'Monthly salary' },
+          { id: uid(), type: 'Expense', amount: 1200, category: 'Housing', date: `${ym}-02`, note: 'Apartment rent' },
+          { id: uid(), type: 'Expense', amount: 380, category: 'Food', date: `${ym}-05`, note: 'Groceries & coffee' },
+          { id: uid(), type: 'Expense', amount: 140, category: 'Bills', date: `${ym}-08`, note: 'Internet & electricity' },
+          { id: uid(), type: 'Expense', amount: 95, category: 'Transport', date: `${ym}-10`, note: 'Fuel & metro' }
+        ],
+        budgets: { Housing: 1300, Food: 500, Bills: 200, Entertainment: 150 },
+        privateGoals: [
+          {
+            id: uid(), title: 'Emergency Fund', mode: 'both', targetAmount: 10000, currentAmount: 6250, targetDate: '2026-12-31',
+            milestones: [
+              { text: 'Reach first $3,000', done: true },
+              { text: 'Reach $6,000 milestone', done: true },
+              { text: 'Complete $10,000 buffer', done: false }
+            ]
+          }
+        ],
+        settings: { currency: 'USD', focusSessions: 4, autoLogStudy: true },
+        updatedAt: Date.now()
+      });
+
+      const shSnap = await getDoc(sharedDoc());
+      if (!shSnap.exists()) {
+        await setDoc(sharedDoc(), {
+          hubConfig: { maxAccounts: 4, inviteCode: '' },
+          studyLogs: [
+            { id: uid(), authorName: 'Alex (Admin)', subject: 'System Design & Firebase', minutes: 90, date: td, createdAt: Date.now() - 3600000 },
+            { id: uid(), authorName: 'Linh Tran', subject: 'IELTS Reading Practice', minutes: 60, date: td, createdAt: Date.now() - 1800000 }
+          ],
+          adminGoals: [
+            {
+              id: uid(), title: 'Q4 Hub Consistency Target', mode: 'milestones', targetAmount: 0, currentAmount: 0, targetDate: '2026-12-31',
+              milestones: [
+                { text: 'Hit 15+ active 6h days this month', done: true },
+                { text: 'Maintain 7-day online streak', done: false },
+                { text: 'Complete weekly review every Sunday', done: false }
+              ]
+            }
+          ],
+          sharedGoals: [
+            {
+              id: uid(), title: 'Team Study Retreat Fund', mode: 'money', targetAmount: 2000, currentAmount: 1150, targetDate: '2026-10-15',
+              milestones: []
+            }
+          ],
+          updatedAt: Date.now()
+        });
+      }
+
+      showToast(t('msgDemoEntered'), 'info');
+      enterWorkspace({ accountId: demoId, email: 'admin.demo@gmail.com', displayName: 'Alex (Admin)', role: 'admin', isDemo: true });
+    });
+
+    // =========================================================================
+    // 9. ADMIN MEMBERS MODAL (DYNAMIC ACCOUNT CAP + ROOM INVITE CODE)
+    // =========================================================================
+    function openMembersModal() {
+      const approved = state.allAccounts.filter(a => a.status === 'approved');
+      const pending = state.allAccounts.filter(a => a.status === 'pending');
+      const curMax = getMaxAccounts();
+      const curCode = state.hubConfig?.inviteCode || '';
+
+      openModal(`${t('membersModalTitle')} (${approved.length}/${formatMaxCap()})`, `
+        <div class="space-y-4">
+          <!-- Dynamic Hub Access Settings -->
+          <form id="hub-config-form" class="p-3 rounded-xl bg-eggshell-50 dark:bg-slate-800/70 border border-eggshell-200 dark:border-slate-700 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h4 class="text-[11px] font-extrabold text-slate-800 dark:text-slate-100">${t('hubSettingsTitle')}</h4>
+              <span class="text-[10px] font-bold text-yolk-600 dark:text-yolk-400">${t('slotsUsed')}: ${approved.length}/${formatMaxCap()}</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[10px] font-semibold text-slate-500 mb-1">${t('maxAccountsLbl')}</label>
+                <select name="maxAccounts" class="w-full px-2 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
+                  ${[4, 10, 20, 50, 0].map(n => `<option value="${n}" ${curMax === n ? 'selected' : ''}>${n === 0 ? t('unlimitedLbl') : n}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-[10px] font-semibold text-slate-500 mb-1">${t('roomCodeLbl')}</label>
+                <input name="inviteCode" type="text" value="${escapeHtml(curCode)}" placeholder="${t('roomCodePh')}" class="w-full px-2 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-mono uppercase" />
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-0.5">
+              <button type="button" id="btn-sim-req" class="px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 text-[11px] font-semibold hover:bg-indigo-100 snappy">${t('simRequest')}</button>
+              <button type="submit" class="px-3 py-1 rounded-lg bg-yolk-500 hover:bg-yolk-600 text-white text-[11px] font-bold snappy">${t('saveSettingsBtn')}</button>
+            </div>
+          </form>
+
+          <!-- Pending Requests -->
+          <div>
+            <h4 class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">${t('pendingTitle')} (${pending.length})</h4>
+            ${pending.length === 0 ? `<p class="text-[11px] text-slate-400">${t('noPending')}</p>` : `
+              <div class="space-y-2">
+                ${pending.map(p => `
+                  <div class="p-2.5 rounded-xl bg-amber-50/70 dark:bg-amber-500/10 border border-amber-200/70 dark:border-amber-500/20 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                      <p class="text-xs font-bold text-slate-900 dark:text-white truncate">${escapeHtml(p.displayName)}</p>
+                      <p class="text-[10px] text-slate-500 truncate">${escapeHtml(p.email)}</p>
+                      ${p.reason ? `<p class="text-[10px] text-amber-700 dark:text-amber-300 mt-0.5 italic">"${escapeHtml(p.reason)}"</p>` : ''}
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                      <button data-app="${p.accountId}" class="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold snappy">${t('approve')}</button>
+                      <button data-den="${p.accountId}" class="px-2 py-1 rounded-lg bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 text-[11px] font-semibold snappy">${t('deny')}</button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+
+          <!-- Approved Members -->
+          <div>
+            <h4 class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">${t('approvedTitle')} (${approved.length})</h4>
+            <div class="space-y-2">
+              ${approved.map(a => {
+                const online = isMemberOnline(a);
+                const streak = Math.max(1, calcOnlineStreak(a.onlineDays));
+                return `
+                  <div class="p-2.5 rounded-xl bg-eggshell-50 dark:bg-slate-800/70 border border-eggshell-200 dark:border-slate-700 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full ${online ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-slate-600'}" title="${online ? t('onlineNow') : t('offlineNow')}"></span>
+                        <p class="text-xs font-bold text-slate-900 dark:text-white truncate">${escapeHtml(a.displayName)}</p>
+                        ${a.role === 'admin' ? `<span class="px-1.5 py-0.2 rounded bg-yolk-500/15 text-yolk-600 dark:text-yolk-400 text-[9px] font-bold">${t('owner')}</span>` : ''}
+                        <span class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">🔥 ${streak}d</span>
+                      </div>
+                      <p class="text-[10px] text-slate-500 truncate pl-3.5">${escapeHtml(a.email)}</p>
+                    </div>
+                    ${a.role !== 'admin' ? `<button data-rev="${a.accountId}" class="px-2 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 text-[11px] font-semibold snappy">${t('revoke')}</button>` : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `, true);
+
+      const body = document.getElementById('modal-body');
+      const cfgForm = document.getElementById('hub-config-form');
+      if (cfgForm) cfgForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const nextConfig = {
+          maxAccounts: Number(fd.get('maxAccounts')),
+          inviteCode: (fd.get('inviteCode') || '').trim().toUpperCase()
+        };
+        state.hubConfig = nextConfig;
+        await persistShared({ hubConfig: nextConfig });
+        updateMembersButton();
+        showToast(t('msgSaved'));
+      });
+
+      const simBtn = document.getElementById('btn-sim-req');
+      if (simBtn) simBtn.addEventListener('click', async () => {
+        if (!fbUser) return;
+        const rnd = Math.floor(100 + Math.random() * 900);
+        const simId = 'sim_' + rnd;
+        await setDoc(accountDoc(simId), {
+          accountId: simId,
+          email: `friend${rnd}@gmail.com`,
+          displayName: `Friend ${rnd}`,
+          role: 'member',
+          status: 'pending',
+          reason: 'Study partner request',
+          onlineDays: [todayStr()],
+          lastSeen: Date.now(),
+          createdAt: Date.now()
+        });
+        showToast('Simulated join request added!', 'info');
+      });
+
+      body.querySelectorAll('[data-app]').forEach(b => b.addEventListener('click', async () => {
+        if (!fbUser) return;
+        const curApproved = state.allAccounts.filter(a => a.status === 'approved').length;
+        const maxCap = getMaxAccounts();
+        if (maxCap > 0 && curApproved >= maxCap) { showToast(t('errFull'), 'error'); return; }
+        await updateDoc(accountDoc(b.dataset.app), { status: 'approved' });
+        showToast(t('msgApproved'));
+      }));
+
+      body.querySelectorAll('[data-den]').forEach(b => b.addEventListener('click', async () => {
+        if (!fbUser) return;
+        await updateDoc(accountDoc(b.dataset.den), { status: 'denied' });
+        showToast(t('msgDenied'), 'info');
+      }));
+
+      body.querySelectorAll('[data-rev]').forEach(b => b.addEventListener('click', async () => {
+        if (!fbUser) return;
+        await updateDoc(accountDoc(b.dataset.rev), { status: 'revoked' });
+        showToast(t('msgRevoked'), 'info');
+      }));
+    }
+
+    // =========================================================================
+    // 10. VIEW DISPATCHER
+    // =========================================================================
+    function renderActiveView() {
+      if (!state.account) return;
+      const main = document.getElementById('main-content');
+      if (!main) return;
+      if (state.activeTab === 'time') renderTimeManage(main);
+      else if (state.activeTab === 'money') renderMoneyManage(main);
+      else if (state.activeTab === 'goal') renderGoalManage(main);
+    }
+
+    // =========================================================================
+    // 11. TAB 1: TIME MANAGE (24H BAR + DAY/WEEK/MONTH + HEATMAP + POMO + STUDY)
+    // =========================================================================
+    function renderTimeManage(container) {
+      const selDate = state.selectedDate;
+      const dayTasks = state.tasks
+        .filter(tk => tk.date === selDate)
+        .sort((a, b) => (a.completed - b.completed) || (a.startTime || '99:99').localeCompare(b.startTime || '99:99'));
+
+      const byCat = { Work: 0, Study: 0, Health: 0, Personal: 0 };
+      let totalUsed = 0;
+      dayTasks.forEach(tk => {
+        const hrs = Number(tk.hours) || calcHoursFromTimes(tk.startTime, tk.endTime, 1);
+        const c = TASK_CATS.includes(tk.category) ? tk.category : 'Personal';
+        byCat[c] += hrs;
+        totalUsed += hrs;
+      });
+      const clampedUsed = Math.min(24, Math.round(totalUsed * 10) / 10);
+      const freeHrs = Math.max(0, Math.round((24 - clampedUsed) * 10) / 10);
+
+      const [hmY, hmM] = state.heatmapMonth.split('-').map(Number);
+      const daysInHm = new Date(hmY, hmM, 0).getDate();
+      let active6hCount = 0;
+      const hmCells = Array.from({ length: daysInHm }, (_, i) => {
+        const dStr = `${state.heatmapMonth}-${String(i + 1).padStart(2, '0')}`;
+        const hrs = Math.round(getDayHours(dStr) * 10) / 10;
+        if (hrs >= 6) active6hCount++;
+        return { day: i + 1, date: dStr, hrs, ...getHeatmapLevel(hrs) };
+      });
+
+      const weekDates = getWeekDates(selDate);
+      const [mY, mM] = selDate.slice(0, 7).split('-').map(Number);
+      const firstDow = (new Date(mY, mM - 1, 1).getDay() + 6) % 7;
+      const daysInMonth = new Date(mY, mM, 0).getDate();
+
+      const mins = String(Math.floor(state.timer.secondsLeft / 60)).padStart(2, '0');
+      const secs = String(state.timer.secondsLeft % 60).padStart(2, '0');
+
+      const approvedMembers = state.allAccounts.filter(a => a.status === 'approved');
+      const recentLogs = [...state.sharedStudyLogs].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).slice(0, 6);
+
+      container.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
+          <!-- LEFT 8 COLS: 24h Bar + Day/Week/Month + Monthly Heatmap -->
+          <div class="lg:col-span-8 space-y-3">
+
+            <!-- 24-Hour Allocation Bar Card -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-3 border border-eggshell-300/80 dark:border-slate-800 shadow-sm">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <div class="flex items-center gap-2">
+                  <span class="font-extrabold text-slate-900 dark:text-white">${t('bar24Title')}</span>
+                  <span class="px-2 py-0.5 rounded-md bg-eggshell-100 dark:bg-slate-800 text-[10px] font-bold text-slate-600 dark:text-slate-300">${selDate}</span>
+                </div>
+                <div class="flex items-center gap-3 text-[11px] font-semibold">
+                  <span class="text-yolk-600 dark:text-yolk-400">${t('usedOf24')}: ${clampedUsed}h / 24h</span>
+                  <span class="text-slate-400">${t('freeOf24')}: ${freeHrs}h</span>
+                </div>
+              </div>
+              <div class="w-full h-3.5 rounded-full bg-eggshell-200 dark:bg-slate-800 overflow-hidden flex">
+                ${TASK_CATS.map(c => {
+                  const pct = Math.min(100, (byCat[c] / 24) * 100);
+                  return pct > 0 ? `<div style="width:${pct}%;background:${TASK_CAT_COLORS[c]}" title="${c}: ${byCat[c]}h" class="h-full"></div>` : '';
+                }).join('')}
+              </div>
+              <div class="flex items-center justify-between text-[9px] text-slate-400 font-mono mt-1 px-0.5">
+                <span>00h</span><span>06h</span><span>12h</span><span>18h</span><span>24h</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-3 mt-1.5 text-[10px]">
+                ${TASK_CATS.map(c => `
+                  <span class="flex items-center gap-1 font-medium text-slate-600 dark:text-slate-300">
+                    <span class="w-2 h-2 rounded-full" style="background:${TASK_CAT_COLORS[c]}"></span>
+                    ${c} (${Math.round(byCat[c] * 10) / 10}h)
+                  </span>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Day / Week / Month Switcher & Schedule Card -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-3 border border-eggshell-300/80 dark:border-slate-800 shadow-sm space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-1 bg-eggshell-100 dark:bg-slate-800 p-0.5 rounded-lg">
+                  ${['day', 'week', 'month'].map(v => `
+                    <button data-tview="${v}" class="px-2.5 py-1 rounded-md text-[11px] font-bold snappy ${state.timeView === v ? 'bg-white dark:bg-slate-700 text-yolk-600 dark:text-yolk-400 shadow-sm' : 'text-slate-500 dark:text-slate-400'}">
+                      ${v === 'day' ? t('viewDay') : v === 'week' ? t('viewWeek') : t('viewMonth')}
+                    </button>
+                  `).join('')}
+                </div>
+
+                <div class="flex items-center gap-1.5">
+                  <button id="date-prev" class="p-1 rounded-lg bg-eggshell-100 dark:bg-slate-800 hover:bg-eggshell-200 dark:hover:bg-slate-700 snappy">${ico('chevL', 'w-3.5 h-3.5')}</button>
+                  <button id="date-today" class="px-2 py-1 rounded-lg bg-eggshell-100 dark:bg-slate-800 hover:bg-eggshell-200 dark:hover:bg-slate-700 text-[11px] font-semibold snappy">${t('todayBtn')}</button>
+                  <button id="date-next" class="p-1 rounded-lg bg-eggshell-100 dark:bg-slate-800 hover:bg-eggshell-200 dark:hover:bg-slate-700 snappy">${ico('chevR', 'w-3.5 h-3.5')}</button>
+                  <button id="btn-add-task" class="ml-1 px-2.5 py-1 rounded-lg bg-yolk-500 hover:bg-yolk-600 text-white text-[11px] font-bold snappy flex items-center gap-1">${ico('plus', 'w-3 h-3')}<span>${t('addTask')}</span></button>
+                </div>
+              </div>
+
+              ${state.timeView === 'day' ? `
+                ${dayTasks.length === 0 ? `<p class="text-[11px] text-slate-400 text-center py-6">${t('noTasksDay')}</p>` : `
+                  <div class="divide-y divide-eggshell-200 dark:divide-slate-800">
+                    ${dayTasks.map(tk => `
+                      <div class="py-2 flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 min-w-0">
+                          <input type="checkbox" data-toggle-task="${tk.id}" ${tk.completed ? 'checked' : ''} class="w-3.5 h-3.5 rounded accent-yolk-500 cursor-pointer shrink-0" />
+                          <span class="w-2 h-2 rounded-full shrink-0" style="background:${TASK_CAT_COLORS[tk.category] || '#64748B'}"></span>
+                          <div class="min-w-0">
+                            <p class="text-xs font-semibold truncate ${tk.completed ? 'line-through text-slate-400' : 'text-slate-900 dark:text-white'}">${escapeHtml(tk.title)}</p>
+                            <p class="text-[10px] text-slate-400">${tk.startTime ? `${escapeHtml(tk.startTime)}–${escapeHtml(tk.endTime || '')} • ` : ''}${Number(tk.hours) || 1}h • ${escapeHtml(tk.category || 'Personal')}</p>
+                          </div>
+                        </div>
+                        <div class="flex items-center gap-1 shrink-0">
+                          <button data-edit-task="${tk.id}" class="p-1 text-slate-400 hover:text-yolk-600">${ico('pencil', 'w-3.5 h-3.5')}</button>
+                          <button data-del-task="${tk.id}" class="p-1 text-slate-400 hover:text-rose-500">${ico('trash', 'w-3.5 h-3.5')}</button>
+                        </div>
+                      </div>
+                    `).join('')}
+                  </div>
+                `}
+              ` : state.timeView === 'week' ? `
+                <div class="grid grid-cols-7 gap-1.5">
+                  ${weekDates.map(d => {
+                    const hrs = Math.round(getDayHours(d) * 10) / 10;
+                    const tks = state.tasks.filter(x => x.date === d);
+                    const isSel = d === selDate;
+                    const dayLbl = new Date(d + 'T00:00:00').toLocaleDateString(undefined, { weekday: 'short' });
+                    return `
+                      <div data-jump-date="${d}" class="p-2 rounded-xl border cursor-pointer snappy flex flex-col justify-between min-h-[115px] ${isSel ? 'border-yolk-500 bg-amber-50/50 dark:bg-amber-500/10' : 'border-eggshell-200 dark:border-slate-800 bg-eggshell-50/50 dark:bg-slate-800/40 hover:border-yolk-400'}">
+                        <div>
+                          <div class="flex items-center justify-between text-[10px] font-bold">
+                            <span class="text-slate-500">${dayLbl}</span>
+                            <span class="${d === todayStr() ? 'text-yolk-600 dark:text-yolk-400' : ''}">${d.slice(8)}</span>
+                          </div>
+                          <div class="w-full h-1.5 rounded-full bg-eggshell-200 dark:bg-slate-700 overflow-hidden my-1.5">
+                            <div class="h-full bg-yolk-500" style="width:${Math.min(100, (hrs / 24) * 100)}%"></div>
+                          </div>
+                          <div class="space-y-0.5">
+                            ${tks.slice(0, 3).map(x => `<p class="text-[9px] truncate ${x.completed ? 'line-through text-slate-400' : 'text-slate-700 dark:text-slate-200'}">• ${escapeHtml(x.title)}</p>`).join('')}
+                            ${tks.length > 3 ? `<p class="text-[9px] text-slate-400">+${tks.length - 3}</p>` : ''}
+                          </div>
+                        </div>
+                        <div class="flex items-center justify-between mt-1.5 pt-1 border-t border-eggshell-200/60 dark:border-slate-700/50">
+                          <span class="text-[9px] font-bold text-slate-500">${hrs}h</span>
+                          <button data-quick-add="${d}" class="text-[10px] font-bold text-yolk-600 hover:underline">+</button>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              ` : `
+                <div>
+                  <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-slate-400 mb-1">
+                    <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+                  </div>
+                  <div class="grid grid-cols-7 gap-1">
+                    ${Array.from({ length: firstDow }, () => `<div></div>`).join('')}
+                    ${Array.from({ length: daysInMonth }, (_, i) => {
+                      const d = `${selDate.slice(0, 7)}-${String(i + 1).padStart(2, '0')}`;
+                      const hrs = Math.round(getDayHours(d) * 10) / 10;
+                      const cnt = state.tasks.filter(x => x.date === d).length;
+                      const isSel = d === selDate;
+                      return `
+                        <button data-jump-date="${d}" class="p-1.5 rounded-lg border text-left snappy ${isSel ? 'border-yolk-500 bg-amber-50/70 dark:bg-amber-500/15' : 'border-eggshell-200 dark:border-slate-800 bg-eggshell-50/40 dark:bg-slate-800/30 hover:border-yolk-400'}">
+                          <div class="flex items-center justify-between text-[10px] font-bold">
+                            <span>${i + 1}</span>
+                            ${hrs > 0 ? `<span class="text-[9px] text-yolk-600 dark:text-yolk-400">${hrs}h</span>` : ''}
+                          </div>
+                          <div class="w-full h-1 rounded-full bg-eggshell-200 dark:bg-slate-700 overflow-hidden mt-1">
+                            <div class="h-full bg-emerald-500" style="width:${Math.min(100, (hrs / 12) * 100)}%"></div>
+                          </div>
+                          <p class="text-[9px] text-slate-400 mt-0.5">${cnt > 0 ? `${cnt} task${cnt > 1 ? 's' : ''}` : '&nbsp;'}</p>
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+              `}
+            </div>
+
+            <!-- Monthly 6h / 8h / 10h / 12h+ Activity Heatmap -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-3 border border-eggshell-300/80 dark:border-slate-800 shadow-sm">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                <div class="flex items-center gap-2">
+                  <span class="font-extrabold text-slate-900 dark:text-white">${t('heatmapTitle')}</span>
+                  <span class="px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold">${t('activeDays6h')}: ${active6hCount}</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button id="hm-prev" class="p-1 rounded-lg bg-eggshell-100 dark:bg-slate-800 hover:bg-eggshell-200 snappy">${ico('chevL', 'w-3 h-3')}</button>
+                  <span class="text-[11px] font-bold font-mono">${state.heatmapMonth}</span>
+                  <button id="hm-next" class="p-1 rounded-lg bg-eggshell-100 dark:bg-slate-800 hover:bg-eggshell-200 snappy">${ico('chevR', 'w-3 h-3')}</button>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap gap-1">
+                ${hmCells.map(c => `
+                  <button data-jump-date="${c.date}" title="${c.date}: ${c.hrs}h (${c.label})" class="w-7 h-7 rounded-md text-[10px] font-bold flex flex-col items-center justify-center leading-none snappy hover:ring-2 hover:ring-yolk-500 ${c.bg}">
+                    <span>${c.day}</span>
+                  </button>
+                `).join('')}
+              </div>
+
+              <div class="flex flex-wrap items-center justify-end gap-2 mt-2 text-[10px] text-slate-500">
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-eggshell-200 dark:bg-slate-800"></span>&lt;6h</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-200 dark:bg-emerald-800"></span>6h+</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-400 dark:bg-emerald-600"></span>8h+</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500"></span>10h+</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-700 dark:bg-emerald-400"></span>12h+</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT 4 COLS: Sticky Pomodoro Timer + Shared Study Room -->
+          <div class="lg:col-span-4 space-y-3 lg:sticky lg:top-14">
+            <!-- Pomodoro Card -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-3 border border-eggshell-300/80 dark:border-slate-800 shadow-sm">
+              <div class="flex items-center justify-between mb-2">
+                <span class="font-extrabold text-slate-900 dark:text-white flex items-center gap-1.5">${ico('clock', 'w-3.5 h-3.5 text-yolk-500')}${t('pomoTitle')}</span>
+                <span class="px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-500/15 text-yolk-600 dark:text-yolk-400 text-[10px] font-bold">${state.settings.focusSessions || 0} ${t('sessionsDone')}</span>
+              </div>
+
+              <div class="grid grid-cols-3 gap-1 mb-2.5">
+                ${[['focus', t('pomoFocus')], ['short', t('pomoShort')], ['long', t('pomoLong')]].map(([m, lbl]) => `
+                  <button data-pmode="${m}" class="py-1 rounded-lg text-[10px] font-bold snappy ${state.timer.mode === m ? 'bg-yolk-500 text-white' : 'bg-eggshell-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}">${lbl}</button>
+                `).join('')}
+              </div>
+
+              <div class="py-4 text-center rounded-xl bg-eggshell-50 dark:bg-slate-800/60 border border-eggshell-200 dark:border-slate-700/60 mb-2.5">
+                <p id="pomo-display" class="text-4xl font-extrabold font-mono tracking-tight text-slate-900 dark:text-white">${mins}:${secs}</p>
+              </div>
+
+              <div class="flex gap-1.5 mb-2">
+                <button id="pomo-toggle" class="flex-1 py-1.5 rounded-xl bg-yolk-500 hover:bg-yolk-600 text-white text-xs font-bold snappy">${state.timer.running ? t('pause') : t('start')}</button>
+                <button id="pomo-reset" class="px-3 py-1.5 rounded-xl bg-eggshell-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold snappy">${t('reset')}</button>
+              </div>
+
+              <label class="flex items-center gap-1.5 text-[10px] text-slate-500 cursor-pointer">
+                <input id="pomo-autolog" type="checkbox" ${state.settings.autoLogStudy ? 'checked' : ''} class="rounded accent-yolk-500" />
+                <span>${t('autoLogStudy')}</span>
+              </label>
+            </div>
+
+            <!-- Shared Study Room + Online Presence & Streaks -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-3 border border-eggshell-300/80 dark:border-slate-800 shadow-sm space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="font-extrabold text-slate-900 dark:text-white flex items-center gap-1.5">${ico('users', 'w-3.5 h-3.5 text-indigo-500')}${t('studyRoomTitle')}</span>
+                <button id="btn-log-study" class="px-2 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-bold snappy flex items-center gap-1">${ico('plus', 'w-3 h-3')}<span>${t('logStudy')}</span></button>
+              </div>
+
+              <!-- Members Online Presence & Streak Pills -->
+              <div class="flex flex-wrap gap-1.5">
+                ${approvedMembers.map(m => {
+                  const online = isMemberOnline(m);
+                  const streak = Math.max(1, calcOnlineStreak(m.onlineDays));
+                  return `
+                    <span class="px-2 py-1 rounded-lg bg-eggshell-50 dark:bg-slate-800 border border-eggshell-200 dark:border-slate-700 text-[10px] font-semibold flex items-center gap-1">
+                      <span class="w-1.5 h-1.5 rounded-full ${online ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-slate-600'}"></span>
+                      <span class="truncate max-w-[90px]">${escapeHtml(m.displayName)}</span>
+                      <span class="text-emerald-600 dark:text-emerald-400 font-bold">🔥${streak}d</span>
+                    </span>
+                  `;
+                }).join('')}
+              </div>
+
+              <!-- Recent Shared Study Logs -->
+              ${recentLogs.length === 0 ? `<p class="text-[11px] text-slate-400 text-center py-3">${t('noStudyLogs')}</p>` : `
+                <div class="divide-y divide-eggshell-200 dark:divide-slate-800">
+                  ${recentLogs.map(lg => `
+                    <div class="py-1.5 flex items-center justify-between gap-2">
+                      <div class="min-w-0">
+                        <p class="text-[11px] font-semibold text-slate-800 dark:text-slate-100 truncate">${escapeHtml(lg.subject)}</p>
+                        <p class="text-[9px] text-slate-400">${escapeHtml(lg.authorName)} • ${escapeHtml(lg.date || '')}</p>
+                      </div>
+                      <span class="px-1.5 py-0.5 rounded bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 text-[10px] font-bold shrink-0">${lg.minutes}m</span>
+                    </div>
+                  `).join('')}
+                </div>
+              `}
+            </div>
+          </div>
+        </div>
+      `;
+
+      // Bindings
+      container.querySelectorAll('[data-tview]').forEach(b => b.addEventListener('click', () => { state.timeView = b.dataset.tview; renderActiveView(); }));
+      document.getElementById('date-prev').addEventListener('click', () => {
+        state.selectedDate = state.timeView === 'week' ? addDays(state.selectedDate, -7) : state.timeView === 'month' ? `${shiftMonth(state.selectedDate.slice(0, 7), -1)}-01` : addDays(state.selectedDate, -1);
+        renderActiveView();
+      });
+      document.getElementById('date-next').addEventListener('click', () => {
+        state.selectedDate = state.timeView === 'week' ? addDays(state.selectedDate, 7) : state.timeView === 'month' ? `${shiftMonth(state.selectedDate.slice(0, 7), 1)}-01` : addDays(state.selectedDate, 1);
+        renderActiveView();
+      });
+      document.getElementById('date-today').addEventListener('click', () => { state.selectedDate = todayStr(); renderActiveView(); });
+      document.getElementById('btn-add-task').addEventListener('click', () => openTaskModal());
+
+      container.querySelectorAll('[data-jump-date]').forEach(el => el.addEventListener('click', (e) => {
+        if (e.target.dataset.quickAdd) return;
+        state.selectedDate = el.dataset.jumpDate;
+        state.timeView = 'day';
+        renderActiveView();
+      }));
+      container.querySelectorAll('[data-quick-add]').forEach(b => b.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openTaskModal(null, b.dataset.quickAdd);
+      }));
+
+      container.querySelectorAll('[data-toggle-task]').forEach(cb => cb.addEventListener('change', () => {
+        const next = state.tasks.map(x => x.id === cb.dataset.toggleTask ? { ...x, completed: cb.checked } : x);
+        persistVault({ tasks: next });
+      }));
+      container.querySelectorAll('[data-edit-task]').forEach(b => b.addEventListener('click', () => {
+        const tk = state.tasks.find(x => x.id === b.dataset.editTask);
+        if (tk) openTaskModal(tk);
+      }));
+      container.querySelectorAll('[data-del-task]').forEach(b => b.addEventListener('click', () => {
+        persistVault({ tasks: state.tasks.filter(x => x.id !== b.dataset.delTask) });
+        showToast(t('msgDeleted'), 'info');
+      }));
+
+      document.getElementById('hm-prev').addEventListener('click', () => { state.heatmapMonth = shiftMonth(state.heatmapMonth, -1); renderActiveView(); });
+      document.getElementById('hm-next').addEventListener('click', () => { state.heatmapMonth = shiftMonth(state.heatmapMonth, 1); renderActiveView(); });
+
+      // Pomodoro bindings
+      container.querySelectorAll('[data-pmode]').forEach(b => b.addEventListener('click', () => {
+        stopTimer();
+        state.timer.mode = b.dataset.pmode;
+        const mMap = { focus: 25, short: 5, long: 15 };
+        state.timer.totalSeconds = mMap[state.timer.mode] * 60;
+        state.timer.secondsLeft = state.timer.totalSeconds;
+        renderActiveView();
+      }));
+      document.getElementById('pomo-toggle').addEventListener('click', () => {
+        if (state.timer.running) stopTimer(); else startTimer();
+        const btn = document.getElementById('pomo-toggle');
+        if (btn) btn.textContent = state.timer.running ? t('pause') : t('start');
+      });
+      document.getElementById('pomo-reset').addEventListener('click', () => {
+        stopTimer();
+        state.timer.secondsLeft = state.timer.totalSeconds;
+        const disp = document.getElementById('pomo-display');
+        if (disp) disp.textContent = `${String(Math.floor(state.timer.secondsLeft / 60)).padStart(2, '0')}:00`;
+        const btn = document.getElementById('pomo-toggle');
+        if (btn) btn.textContent = t('start');
+      });
+      document.getElementById('pomo-autolog').addEventListener('change', (e) => {
+        state.settings.autoLogStudy = e.target.checked;
+        persistVault({ settings: state.settings });
+      });
+      document.getElementById('btn-log-study').addEventListener('click', () => openStudyModal());
+    }
+
+    function startTimer() {
+      if (state.timer.running) return;
+      state.timer.running = true;
+      state.timer.intervalId = setInterval(() => {
+        if (state.timer.secondsLeft > 0) {
+          state.timer.secondsLeft--;
+          const disp = document.getElementById('pomo-display');
+          if (disp) {
+            disp.textContent = `${String(Math.floor(state.timer.secondsLeft / 60)).padStart(2, '0')}:${String(state.timer.secondsLeft % 60).padStart(2, '0')}`;
+          }
+        } else {
+          stopTimer();
+          playChime();
+          if (state.timer.mode === 'focus') {
+            state.settings.focusSessions = (state.settings.focusSessions || 0) + 1;
+            persistVault({ settings: state.settings });
+            if (state.settings.autoLogStudy && state.account) {
+              const nextLogs = [{
+                id: uid(),
+                authorName: state.account.displayName,
+                subject: 'Pomodoro Focus Session',
+                minutes: 25,
+                date: todayStr(),
+                createdAt: Date.now()
+              }, ...state.sharedStudyLogs].slice(0, 100);
+              persistShared({ studyLogs: nextLogs });
+            }
+          }
+          state.timer.secondsLeft = state.timer.totalSeconds;
+          showToast(t('msgPomoDone'), 'info');
+          renderActiveView();
+        }
+      }, 1000);
+    }
+
+    function stopTimer() {
+      state.timer.running = false;
+      if (state.timer.intervalId) { clearInterval(state.timer.intervalId); state.timer.intervalId = null; }
+    }
+
+    function openTaskModal(task = null, defaultDate = null) {
+      openModal(task ? `Edit ${t('addTask')}` : `+ ${t('addTask')}`, `
+        <form id="task-form" class="space-y-3">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">${t('titleLbl')}</label>
+            <input name="title" required value="${escapeHtml(task?.title || '')}" class="w-full px-3 py-1.5 rounded-xl bg-eggshell-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">${t('dateLbl')}</label>
+              <input name="date" type="date" required value="${escapeHtml(task?.date || defaultDate || state.selectedDate)}" class="w-full px-2 py-1.5 rounded-xl bg-eggshell-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">${t('startLbl')}</label>
+              <input name="startTime" type="time" value="${escapeHtml(task?.startTime || '09:00')}" class="w-full px-2 py-1.5 rounded-xl bg-eggshell-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">${t('endLbl')}</label>
+              <input name="endTime" type="time" value="${escapeHtml(task?.endTime || '11:00')}" class="w-full px-2 py-1.5 rounded-xl bg-eggshell-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">${t('categoryLbl')}</label>
+              <select name="category" class="w-full px-2.5 py-1.5 rounded-xl bg-eggshell-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                ${TASK_CATS.map(c => `<option value="${c}" ${(task?.category || 'Study') === c ? 'selected' : ''}>${c}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">${t('hoursLbl')}</label>
+              <input name="hours" type="number" step="0.25" min="0.25" max="24" value="${task?.hours ?? ''}" placeholder="Auto from time" class="w-full px-2.5 py-1.5 rounded-xl bg-eggshell-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+            </div>
+          </div>
+          <button type="submit" class="w-full py-2 rounded-xl bg-yolk-500 hover:bg-yolk-600 text-white font-bold text-xs snappy">${t('save')}</button>
+        </form>
+      `);
+      document.getElementById('task-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const st = fd.get('startTime');
+        const en = fd.get('endTime');
+        const manualHrs = fd.get('hours');
+        const item = {
+          id: task ? task.id : uid(),
+          title: fd.get('title').trim(),
+          date: fd.get('date'),
+          startTime: st,
+          endTime: en,
+          hours: manualHrs ? Number(manualHrs) : calcHoursFromTimes(st, en, 1),
+          category: fd.get('category'),
+          completed: task ? !!task.completed : false
+        };
+        const next = task ? state.tasks.map(x => x.id === task.id ? item : x) : [...state.tasks, item];
+        persistVault({ tasks: next });
+        showToast(t('msgSaved'));
+        closeModal();
+      });
+    }
+
+    function openStudyModal() {
+      openModal(t('logStudy'), `
+        <form id="study-form" class="space-y-3">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">${t('titleLbl')}</label>
+            <input name="subject" required placeholder="e.g., Math / Coding / Reading" class="w-full px-3 py-1.5 rounded-xl bg-eggshell-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Minutes</label>
+            <input name="minutes" type="number" min="5" max="720" required value="60" class="w-full px-3 py-1.5 rounded-xl bg-eggshell-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+          </div>
+          <button type="submit" class="w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs snappy">${t('save')}</button>
+        </form>
+      `);
+      document.getElementById('study-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const log = {
+          id: uid(),
+          authorName: state.account.displayName,
+          subject: fd.get('subject').trim(),
+          minutes: Number(fd.get('minutes')),
+          date: todayStr(),
+          createdAt: Date.now()
+        };
+        persistShared({ studyLogs: [log, ...state.sharedStudyLogs].slice(0, 100) });
+        showToast(t('msgSaved'));
+        closeModal();
+      });
+    }
+
+    // =========================================================================
+    // 12. TAB 2: MONEY MANAGE (STRICTLY PRIVATE + PURE SVG DONUT + LIVE SEARCH)
+    // =========================================================================
+    function buildSvgDonut(expenseByCat) {
+      const entries = Object.entries(expenseByCat).filter(([, v]) => v > 0);
+      const total = entries.reduce((s, [, v]) => s + v, 0);
+      if (total <= 0) {
+        return `<div class="flex items-center justify-center h-36 text-[11px] text-slate-400">No expenses</div>`;
+      }
+      const r = 46;
+      const circ = 2 * Math.PI * r;
+      let offset = 0;
+      const slices = entries.map(([cat, val], i) => {
+        const dash = (val / total) * circ;
+        const color = CHART_PALETTE[i % CHART_PALETTE.length];
+        const seg = `<circle cx="60" cy="60" r="${r}" fill="none" stroke="${color}" stroke-width="16" stroke-dasharray="${dash} ${circ - dash}" stroke-dashoffset="${-offset}" />`;
+        offset += dash;
+        return { cat, val, color, seg, pct: Math.round((val / total) * 100) };
+      });
+      return `
+        <div class="flex items-center gap-4">
+          <svg viewBox="0 0 120 120" class="w-28 h-28 -rotate-90 shrink-0 privacy-blur">
+            ${slices.map(s => s.seg).join('')}
+          </svg>
+          <div class="flex-1 space-y-1 min-w-0">
+            ${slices.slice(0, 6).map(s => `
+              <div class="flex items-center justify-between text-[11px] gap-2">
+                <span class="flex items-center gap-1.5 truncate"><span class="w-2 h-2 rounded-full shrink-0" style="background:${s.color}"></span>${escapeHtml(s.cat)}</span>
+                <span class="font-bold privacy-blur shrink-0">${s.pct}%</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMoneyLedgerRows() {
+      const wrap = document.getElementById('money-ledger-list');
+      if (!wrap) return;
+      const monthTx = state.transactions
+        .filter(x => (x.date || '').startsWith(state.financeMonth))
+        .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+      const q = state.financeSearch.toLowerCase();
+      const filtered = monthTx.filter(x => {
+        const matchCat = state.financeCatFilter === 'All' || x.category === state.financeCatFilter;
+        const matchQ = !q || (x.note || '').toLowerCase().includes(q) || (x.category || '').toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      if (filtered.length === 0) {
+        wrap.innerHTML = `<p class="p-6 text-center text-[11px] text-slate-400">${t('noTx')}</p>`;
+        return;
+      }
+      wrap.innerHTML = filtered.map(tx => `
+        <div class="px-3 py-2 flex items-center justify-between gap-2 hover:bg-eggshell-50/70 dark:hover:bg-slate-800/40">
+          <div class="min-w-0">
+            <p class="text-xs font-semibold text-slate-900 dark:text-white truncate">${escapeHtml(tx.category)} ${tx.note ? `<span class="font-normal text-slate-500">— ${escapeHtml(tx.note)}</span>` : ''}</p>
+            <p class="text-[10px] text-slate-400">${escapeHtml(tx.date)}</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="text-xs font-extrabold privacy-blur ${tx.type === 'Income' ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-900 dark:text-white'}">${tx.type === 'Income' ? '+' : '-'}${formatCurrency(tx.amount)}</span>
+            <button data-edit-tx="${tx.id}" class="p-1 text-slate-400 hover:text-yolk-600">${ico('pencil', 'w-3.5 h-3.5')}</button>
+            <button data-del-tx="${tx.id}" class="p-1 text-slate-400 hover:text-rose-500">${ico('trash', 'w-3.5 h-3.5')}</button>
+          </div>
+        </div>
+      `).join('');
+
+      wrap.querySelectorAll('[data-edit-tx]').forEach(b => b.addEventListener('click', () => {
+        const tx = state.transactions.find(x => x.id === b.dataset.editTx);
+        if (tx) openTransactionModal(tx);
+      }));
+      wrap.querySelectorAll('[data-del-tx]').forEach(b => b.addEventListener('click', () => {
+        persistVault({ transactions: state.transactions.filter(x => x.id !== b.dataset.delTx) });
+        showToast(t('msgDeleted'), 'info');
+      }));
+    }
+
+    function renderMoneyManage(container) {
+      const monthTx = state.transactions.filter(x => (x.date || '').startsWith(state.financeMonth));
+      const income = monthTx.filter(x => x.type === 'Income').reduce((s, x) => s + Number(x.amount || 0), 0);
+      const expense = monthTx.filter(x => x.type === 'Expense').reduce((s, x) => s + Number(x.amount || 0), 0);
+      const net = income - expense;
+      const rate = income > 0 ? Math.max(0, Math.round((net / income) * 100)) : 0;
+
+      const expenseByCat = {};
+      monthTx.filter(x => x.type === 'Expense').forEach(x => {
+        expenseByCat[x.category] = (expenseByCat[x.category] || 0) + Number(x.amount || 0);
+      });
+      const budgets = Object.entries(state.budgets || {});
+
+      container.innerHTML = `
+        <div class="space-y-3">
+          <!-- Top Control Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-full bg-slate-200/80 dark:bg-slate-800 text-[10px] font-bold text-slate-600 dark:text-slate-300">${t('moneyPrivateBadge')}</span>
+              <input id="fin-month" type="month" value="${state.financeMonth}" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-eggshell-300 dark:border-slate-700 text-[11px] font-semibold" />
+              <select id="fin-cur" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-eggshell-300 dark:border-slate-700 text-[11px] font-semibold">
+                ${Object.keys(CURRENCY_SYMBOLS).map(c => `<option value="${c}" ${state.settings.currency === c ? 'selected' : ''}>${c} (${CURRENCY_SYMBOLS[c]})</option>`).join('')}
+              </select>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="btn-set-budget" class="px-2.5 py-1 rounded-lg bg-eggshell-200 dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-[11px] font-bold snappy">+ ${t('setBudget')}</button>
+              <button id="btn-add-tx" class="px-2.5 py-1 rounded-lg bg-yolk-500 hover:bg-yolk-600 text-white text-[11px] font-bold snappy flex items-center gap-1">${ico('plus', 'w-3 h-3')}<span>${t('addTx')}</span></button>
+            </div>
+          </div>
+
+          <!-- 4 Compact KPI Cards -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-3 border border-eggshell-300/80 dark:border-slate-800">
+              <p class="text-[10px] font-semibold text-slate-400">${t('netBalance')}</p>
+              <p class="text-lg font-extrabold mt-0.5 privacy-blur ${net >= 0 ? 'text-slate-900 dark:text-white' : 'text-rose-500'}">${formatCurrency(net)}</p>
+            </div>
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-3 border border-eggshell-300/80 dark:border-slate-800">
+              <p class="text-[10px] font-semibold text-slate-400">${t('income')}</p>
+              <p class="text-lg font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5 privacy-blur">${formatCurrency(income)}</p>
+            </div>
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-3 border border-eggshell-300/80 dark:border-slate-800">
+              <p class="text-[10px] font-semibold text-slate-400">${t('expenses')}</p>
+              <p class="text-lg font-extrabold text-rose-600 dark:text-rose-400 mt-0.5 privacy-blur">${formatCurrency(expense)}</p>
+            </div>
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-3 border border-eggshell-300/80 dark:border-slate-800">
+              <p class="text-[10px] font-semibold text-slate-400">${t('savingsRate')}</p>
+              <p class="text-lg font-extrabold text-yolk-600 dark:text-yolk-400 mt-0.5">${rate}%</p>
+            </div>
+          </div>
+
+          <!-- Donut + Budgets Side by Side -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-3 border border-eggshell-300/80 dark:border-slate-800">
+              <h3 class="text-xs font-extrabold text-slate-900 dark:text-white mb-2.5">${t('expenseBreakdown')}</h3>
+              ${buildSvgDonut(expenseByCat)}
+            </div>
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-3 border border-eggshell-300/80 dark:border-slate-800">
+              <h3 class="text-xs font-extrabold text-slate-900 dark:text-white mb-2.5">${t('monthlyBudgets')}</h3>
+              ${budgets.length === 0 ? `<p class="text-[11px] text-slate-400 py-4 text-center">${t('noBudgets')}</p>` : `
+                <div class="space-y-2">
+                  ${budgets.map(([cat, limit]) => {
+                    const spent = expenseByCat[cat] || 0;
+                    const pct = Math.min(100, Math.round((spent / Math.max(1, limit)) * 100));
+                    const over = spent > limit;
+                    return `
+                      <div>
+                        <div class="flex justify-between text-[11px] font-semibold mb-0.5">
+                          <span>${escapeHtml(cat)} ${over ? `<span class="text-rose-500">(${t('overBudget')})</span>` : ''}</span>
+                          <span class="privacy-blur">${formatCurrency(spent)} / ${formatCurrency(limit)}</span>
+                        </div>
+                        <div class="w-full h-1.5 rounded-full bg-eggshell-200 dark:bg-slate-800 overflow-hidden">
+                          <div class="h-full rounded-full ${over ? 'bg-rose-500' : pct >= 80 ? 'bg-amber-500' : 'bg-emerald-500'}" style="width:${pct}%"></div>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              `}
+            </div>
+          </div>
+
+          <!-- Transaction Ledger -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-eggshell-300/80 dark:border-slate-800 overflow-hidden">
+            <div class="p-3 border-b border-eggshell-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-xs font-extrabold text-slate-900 dark:text-white">${t('transactions')}</h3>
+              <div class="flex items-center gap-1.5">
+                <input id="fin-search" type="text" value="${escapeHtml(state.financeSearch)}" placeholder="${t('searchNotesPh')}" class="px-2.5 py-1 rounded-lg bg-eggshell-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px]" />
+                <select id="fin-cat" class="px-2 py-1 rounded-lg bg-eggshell-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px]">
+                  <option value="All">${t('allCats')}</option>
+                  ${ALL_FIN_CATS.map(c => `<option value="${c}" ${state.financeCatFilter === c ? 'selected' : ''}>${c}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+            <div id="money-ledger-list" class="divide-y divide-eggshell-200 dark:divide-slate-800"></div>
+          </div>
+        </div>
+      `;
+
+      renderMoneyLedgerRows();
+
+      document.getElementById('fin-month').addEventListener('change', (e) => { state.financeMonth = e.target.value; renderActiveView(); });
+      document.getElementById('fin-cur').addEventListener('change', (e) => {
+        state.settings.currency = e.target.value;
+        persistVault({ settings: state.settings });
+      });
+      document.getElementById('fin-search').addEventListener('input', (e) => { state.financeSearch = e.target.value; renderMoneyLedgerRows(); });
+      document.getElementById('fin-cat').addEventListener('change', (e) => { state.financeCatFilter = e.target.value; renderMoneyLedgerRows(); });
+      document.getElementById('btn-add-tx').addEventListener('click', () => openTransactionModal());
+      document.getElementById('btn-set-budget').addEventListener('click', () => openBudgetModal());
+    }
+
+    function openTransactionModal(tx = null) {
+      openModal(tx ? `Edit ${t('addTx')}` : `+ ${t('addTx')}`, `
+        <form id="tx-form" class="space-y-3">
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">${t('typeLbl')}</label>
+              <select name="type" class="w-full px-2.5 py-1.5 rounded-xl bg-eggshell-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                <option value="Expense" ${(tx?.type || 'Expense') === 'Expense' ? 'selected' : ''}>Expense</option>
+                <option value="Income" ${tx?.type === 'Income' ? 'selected' : ''}>Income</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">${t('amountLbl')} (${state.settings.currency})</label>
+              <input name="amount" type="number" step="0.01" min="0" required value="${tx?.amount ?? ''}" class="w-full px-2.5 py-1.5 rounded-xl bg-eggshell-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">${t('categoryLbl')}</label>
+              <select name="category" class="w-full px-2.5 py-1.5 rounded-xl bg-eggshell-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                ${ALL_FIN_CATS.map(c => `<option value="${c}" ${tx?.category === c ? 'selected' : ''}>${c}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">${t('dateLbl')}</label>
+              <input name="date" type="date" required value="${tx?.date || todayStr()}" class="w-full px-2.5 py-1.5 rounded-xl bg-eggshell-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+            </div>
+          </div>
+          <input name="note" value="${escapeHtml(tx?.note || '')}" placeholder="${t('noteLbl')}" class="w-full px-3 py-1.5 rounded-xl bg-eggshell-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+          <button type="submit" class="w-full py-2 rounded-xl bg-yolk-500 hover:bg-yolk-600 text-white font-bold text-xs snappy">${t('save')}</button>
+        </form>
+      `);
+      document.getElementById('tx-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const item = {
+          id: tx ? tx.id : uid(),
+          type: fd.get('type'),
+          amount: Number(fd.get('amount')),
+          category: fd.get('category'),
+          date: fd.get('date'),
+          note: fd.get('note').trim()
+        };
+        const next = tx ? state.transactions.map(x => x.id === tx.id ? item : x) : [...state.transactions, item];
+        persistVault({ transactions: next });
+        showToast(t('msgSaved'));
+        closeModal();
+      });
+    }
+
+    function openBudgetModal() {
+      openModal(t('setBudget'), `
+        <form id="budget-form" class="space-y-3">
+          <select name="category" class="w-full px-3 py-1.5 rounded-xl bg-eggshell-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+            ${EXPENSE_CATS.map(c => `<option value="${c}">${c}</option>`).join('')}
+          </select>
+          <input name="limit" type="number" min="1" required placeholder="${t('amountLbl')} (${state.settings.currency})" class="w-full px-3 py-1.5 rounded-xl bg-eggshell-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+          <button type="submit" class="w-full py-2 rounded-xl bg-yolk-500 hover:bg-yolk-600 text-white font-bold text-xs snappy">${t('save')}</button>
+        </form>
+      `);
+      document.getElementById('budget-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        persistVault({ budgets: { ...state.budgets, [fd.get('category')]: Number(fd.get('limit')) } });
+        showToast(t('msgSaved'));
+        closeModal();
+      });
+    }
+
+    // =========================================================================
+    // 13. TAB 3: GOAL (3-COLUMN: ADMIN GOALS | SHARED GOALS | PRIVATE GOALS)
+    // =========================================================================
+    function calcGoalPct(g) {
+      const hasMoney = (g.mode === 'money' || g.mode === 'both') && Number(g.targetAmount) > 0;
+      const ms = Array.isArray(g.milestones) ? g.milestones : [];
+      const hasMs = (g.mode === 'milestones' || g.mode === 'both') && ms.length > 0;
+      const mPct = hasMoney ? Math.min(100, Math.round((Number(g.currentAmount || 0) / Number(g.targetAmount)) * 100)) : 0;
+      const msPct = hasMs ? Math.round((ms.filter(x => x.done).length / ms.length) * 100) : 0;
+      if (hasMoney && hasMs) return Math.round((mPct + msPct) / 2);
+      return hasMoney ? mPct : msPct;
+    }
+
+    function renderGoalCard(g, scope, canEdit) {
+      const pct = calcGoalPct(g);
+      const showMoney = g.mode === 'money' || g.mode === 'both';
+      const showMs = g.mode === 'milestones' || g.mode === 'both';
+      const ms = Array.isArray(g.milestones) ? g.milestones : [];
+      const quickSteps = state.settings.currency === 'VND' ? [100000, 500000] : [25, 100];
+
+      return `
+        <div class="p-3 rounded-xl bg-eggshell-50 dark:bg-slate-800/60 border border-eggshell-200 dark:border-slate-700/70 space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <p class="text-xs font-extrabold text-slate-900 dark:text-white truncate">${escapeHtml(g.title)}</p>
+              <p class="text-[10px] text-slate-400">${t('targetLbl')}: ${escapeHtml(g.targetDate || '—')}</p>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <span class="px-1.5 py-0.5 rounded bg-white dark:bg-slate-700 text-[10px] font-extrabold text-indigo-600 dark:text-indigo-400">${pct}%</span>
+              ${canEdit ? `
+                <button data-edit-goal="${scope}:${g.id}" class="p-1 text-slate-400 hover:text-yolk-600">${ico('pencil', 'w-3 h-3')}</button>
+                <button data-del-goal="${scope}:${g.id}" class="p-1 text-slate-400 hover:text-rose-500">${ico('trash', 'w-3 h-3')}</button>
+              ` : ''}
+            </div>
+          </div>
+
+          <div class="w-full h-1.5 rounded-full bg-eggshell-200 dark:bg-slate-700 overflow-hidden">
+            <div class="h-full rounded-full ${pct >= 100 ? 'bg-emerald-500' : 'bg-indigo-500'} snappy" style="width:${pct}%"></div>
+          </div>
+
+          ${showMoney ? `
+            <div class="pt-1 space-y-1.5">
+              <div class="flex items-center justify-between text-[11px] font-bold">
+                <span class="text-emerald-600 dark:text-emerald-400 privacy-blur">${formatCurrency(g.currentAmount || 0)}</span>
+                <span class="text-slate-400 privacy-blur">/ ${formatCurrency(g.targetAmount || 0)}</span>
+              </div>
+              ${canEdit ? `
+                <div class="flex items-center gap-1">
+                  ${quickSteps.map(step => `
+                    <button data-add-money="${scope}:${g.id}:${step}" class="px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold hover:bg-emerald-100 snappy">+${step.toLocaleString()}</button>
+                  `).join('')}
+                  <form data-custom-money="${scope}:${g.id}" class="flex-1 flex gap-1">
+                    <input name="amt" type="number" step="0.01" placeholder="${t('addAmountPh')}" class="w-full min-w-0 px-1.5 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[10px]" />
+                    <button type="submit" class="px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-bold">+</button>
+                  </form>
+                </div>
+              ` : ''}
+            </div>
+          ` : ''}
+
+          ${showMs && ms.length > 0 ? `
+            <div class="pt-1 space-y-1">
+              ${ms.map((m, idx) => `
+                <label class="flex items-center gap-1.5 text-[11px] ${canEdit ? 'cursor-pointer' : 'opacity-90'}">
+                  <input type="checkbox" ${canEdit ? `data-gms="${scope}:${g.id}:${idx}"` : 'disabled'} ${m.done ? 'checked' : ''} class="rounded accent-indigo-600" />
+                  <span class="${m.done ? 'line-through text-slate-400' : 'text-slate-700 dark:text-slate-200'}">${escapeHtml(m.text)}</span>
+                </label>
+              `).join('')}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function renderGoalManage(container) {
+      const isAdmin = state.account?.role === 'admin';
+      const allMoneyGoals = [...state.adminGoals, ...state.sharedGoals, ...state.privateGoals].filter(g => g.mode === 'money' || g.mode === 'both');
+      const totalSaved = allMoneyGoals.reduce((s, g) => s + Number(g.currentAmount || 0), 0);
+      const totalTarget = allMoneyGoals.reduce((s, g) => s + Number(g.targetAmount || 0), 0);
+      const overallPct = totalTarget > 0 ? Math.min(100, Math.round((totalSaved / totalTarget) * 100)) : 0;
+
+      container.innerHTML = `
+        <div class="space-y-3">
+          <!-- Money Goals Summary Strip -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-3 border border-eggshell-300/80 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <span class="font-extrabold text-slate-900 dark:text-white">${t('moneyGoalsSummary')}</span>
+              <span class="text-xs font-extrabold text-emerald-600 dark:text-emerald-400 privacy-blur">${formatCurrency(totalSaved)} / ${formatCurrency(totalTarget)} (${overallPct}%)</span>
+            </div>
+            <div class="w-48 h-2 rounded-full bg-eggshell-200 dark:bg-slate-800 overflow-hidden">
+              <div class="h-full bg-emerald-500" style="width:${overallPct}%"></div>
+            </div>
+          </div>
+
+          <!-- 3-Column Laptop Goal Grid -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-3 items-start">
+            <!-- Col 1: Admin Goals -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-3 border border-amber-200/80 dark:border-amber-500/20 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h3 class="text-xs font-extrabold text-yolk-600 dark:text-yolk-400 flex items-center gap-1">${ico('crown', 'w-3.5 h-3.5')}${t('adminGoalsTitle')}</h3>
+                  <p class="text-[10px] text-slate-400">${t('adminGoalsSub')}</p>
+                </div>
+                ${isAdmin ? `<button data-add-goal="admin" class="px-2 py-1 rounded-lg bg-yolk-500 hover:bg-yolk-600 text-white text-[10px] font-bold snappy">+ ${t('addGoal')}</button>` : ''}
+              </div>
+              <div class="space-y-2">
+                ${state.adminGoals.length === 0 ? `<p class="text-[11px] text-slate-400 text-center py-6">${t('noGoals')}</p>` : state.adminGoals.map(g => renderGoalCard(g, 'admin', isAdmin)).join('')}
+              </div>
+            </div>
+
+            <!-- Col 2: Shared Goals -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-3 border border-indigo-200/80 dark:border-indigo-500/20 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h3 class="text-xs font-extrabold text-indigo-600 dark:text-indigo-400 flex items-center gap-1">${ico('users', 'w-3.5 h-3.5')}${t('sharedGoalsTitle')}</h3>
+                  <p class="text-[10px] text-slate-400">${t('sharedGoalsSub')}</p>
+                </div>
+                <button data-add-goal="shared" class="px-2 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-bold snappy">+ ${t('addGoal')}</button>
+              </div>
+              <div class="space-y-2">
+                ${state.sharedGoals.length === 0 ? `<p class="text-[11px] text-slate-400 text-center py-6">${t('noGoals')}</p>` : state.sharedGoals.map(g => renderGoalCard(g, 'shared', true)).join('')}
+              </div>
+            </div>
+
+            <!-- Col 3: Private Goals -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-3 border border-eggshell-300/80 dark:border-slate-800 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h3 class="text-xs font-extrabold text-slate-900 dark:text-white flex items-center gap-1">${ico('shield', 'w-3.5 h-3.5 text-emerald-500')}${t('privateGoalsTitle')}</h3>
+                  <p class="text-[10px] text-slate-400">${t('privateGoalsSub')}</p>
+                </div>
+                <button data-add-goal="private" class="px-2 py-1 rounded-lg bg-slate-800 dark:bg-slate-700 hover:bg-slate-900 text-white text-[10px] font-bold snappy">+ ${t('addGoal')}</button>
+              </div>
+              <div class="space-y-2">
+                ${state.privateGoals.length === 0 ? `<p class="text-[11px] text-slate-400 text-center py-6">${t('noGoals')}</p>` : state.privateGoals.map(g => renderGoalCard(g, 'private', true)).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const getListByScope = (sc) => sc === 'admin' ? state.adminGoals : sc === 'shared' ? state.sharedGoals : state.privateGoals;
+      const saveListByScope = (sc, list) => {
+        if (sc === 'admin') persistShared({ adminGoals: list });
+        else if (sc === 'shared') persistShared({ sharedGoals: list });
+        else persistVault({ privateGoals: list });
+      };
+
+      container.querySelectorAll('[data-add-goal]').forEach(b => b.addEventListener('click', () => openGoalModal(b.dataset.addGoal)));
+      container.querySelectorAll('[data-edit-goal]').forEach(b => b.addEventListener('click', () => {
+        const [sc, id] = b.dataset.editGoal.split(':');
+        const g = getListByScope(sc).find(x => x.id === id);
+        if (g) openGoalModal(sc, g);
+      }));
+      container.querySelectorAll('[data-del-goal]').forEach(b => b.addEventListener('click', () => {
+        const [sc, id] = b.dataset.delGoal.split(':');
+        saveListByScope(sc, getListByScope(sc).filter(x => x.id !== id));
+        showToast(t('msgDeleted'), 'info');
+      }));
+      container.querySelectorAll('[data-add-money]').forEach(b => b.addEventListener('click', () => {
+        const [sc, id, amt] = b.dataset.addMoney.split(':');
+        const next = getListByScope(sc).map(g => g.id === id ? { ...g, currentAmount: (Number(g.currentAmount) || 0) + Number(amt) } : g);
+        saveListByScope(sc, next);
+      }));
+      container.querySelectorAll('[data-custom-money]').forEach(f => f.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const [sc, id] = f.dataset.customMoney.split(':');
+        const amt = Number(new FormData(f).get('amt'));
+        if (!amt) return;
+        const next = getListByScope(sc).map(g => g.id === id ? { ...g, currentAmount: Math.max(0, (Number(g.currentAmount) || 0) + amt) } : g);
+        saveListByScope(sc, next);
+      }));
+      container.querySelectorAll('[data-gms]').forEach(cb => cb.addEventListener('change', () => {
+        const [sc, id, idx] = cb.dataset.gms.split(':');
+        const next = getListByScope(sc).map(g => {
+          if (g.id !== id) return g;
+          const ms = g.milestones.map((m, i) => i === Number(idx) ? { ...m, done: cb.checked } : m);
+          return { ...g, milestones: ms };
+        });
+        saveListByScope(sc, next);
+      }));
+    }
+
+    function openGoalModal(scope, goal = null) {
+      const msText = (goal?.milestones || []).map(m => m.text).join('\n');
+      const curMode = goal?.mode || 'both';
+      openModal(goal ? `Edit ${t('addGoal')}` : `+ ${t('addGoal')}`, `
+        <form id="goal-form" class="space-y-3">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">${t('titleLbl')}</label>
+            <input name="title" required value="${escapeHtml(goal?.title || '')}" class="w-full px-3 py-1.5 rounded-xl bg-eggshell-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">${t('goalModeLbl')}</label>
+              <select name="mode" class="w-full px-2.5 py-1.5 rounded-xl bg-eggshell-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                <option value="money" ${curMode === 'money' ? 'selected' : ''}>${t('modeMoney')}</option>
+                <option value="milestones" ${curMode === 'milestones' ? 'selected' : ''}>${t('modeMilestones')}</option>
+                <option value="both" ${curMode === 'both' ? 'selected' : ''}>${t('modeBoth')}</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">${t('targetLbl')}</label>
+              <input name="targetDate" type="date" value="${escapeHtml(goal?.targetDate || '')}" class="w-full px-2.5 py-1.5 rounded-xl bg-eggshell-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">${t('savedAmountLbl')} (${state.settings.currency})</label>
+              <input name="currentAmount" type="number" step="0.01" min="0" value="${goal?.currentAmount ?? 0}" class="w-full px-2.5 py-1.5 rounded-xl bg-eggshell-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">${t('targetAmountLbl')} (${state.settings.currency})</label>
+              <input name="targetAmount" type="number" step="0.01" min="0" value="${goal?.targetAmount ?? 0}" class="w-full px-2.5 py-1.5 rounded-xl bg-eggshell-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">${t('milestonesLinesLbl')}</label>
+            <textarea name="milestones" rows="3" class="w-full px-3 py-1.5 rounded-xl bg-eggshell-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">${escapeHtml(msText)}</textarea>
+          </div>
+          <button type="submit" class="w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs snappy">${t('save')}</button>
+        </form>
+      `);
+      document.getElementById('goal-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const oldMap = new Map((goal?.milestones || []).map(m => [m.text, m.done]));
+        const milestones = fd.get('milestones').split('\n').map(l => l.trim()).filter(Boolean).map(text => ({ text, done: oldMap.get(text) || false }));
+        const obj = {
+          id: goal ? goal.id : uid(),
+          title: fd.get('title').trim(),
+          mode: fd.get('mode'),
+          targetDate: fd.get('targetDate'),
+          currentAmount: Number(fd.get('currentAmount')) || 0,
+          targetAmount: Number(fd.get('targetAmount')) || 0,
+          milestones
+        };
+        const curList = scope === 'admin' ? state.adminGoals : scope === 'shared' ? state.sharedGoals : state.privateGoals;
+        const next = goal ? curList.map(g => g.id === goal.id ? obj : g) : [...curList, obj];
+        if (scope === 'admin') persistShared({ adminGoals: next });
+        else if (scope === 'shared') persistShared({ sharedGoals: next });
+        else persistVault({ privateGoals: next });
+        showToast(t('msgSaved'));
+        closeModal();
+      });
+    }
+
+    // =========================================================================
+    // 14. LAPTOP APP MODE (PWA MANIFEST + INSTALL HANDLER) & BOOT
+    // =========================================================================
+    function initAppMode() {
+      try {
+        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="28" fill="#FAF8F5"/><path d="M64 18C42 18 28 48 28 72C28 94 44 108 64 108C84 108 100 94 100 72C100 48 86 18 64 18Z" fill="#FEF3C7" stroke="#D97706" stroke-width="6"/><circle cx="64" cy="72" r="20" fill="#F59E0B"/></svg>`;
+        const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
+        const manifest = {
+          name: 'EggLife Hub',
+          short_name: 'EggLife',
+          description: 'Time Manage, Money Manage & Goals — Live Sync',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#FAF8F5',
+          theme_color: '#F59E0B',
+          icons: [{ src: iconUrl, sizes: '192x192', type: 'image/svg+xml' }]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const link = document.getElementById('dynamic-manifest');
+        if (link) link.href = URL.createObjectURL(blob);
+      } catch (e) {}
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        state.deferredInstallPrompt = e;
+      });
+    }
+
+    async function handleAppModeClick() {
+      if (state.deferredInstallPrompt) {
+        state.deferredInstallPrompt.prompt();
+        const res = await state.deferredInstallPrompt.userChoice;
+        if (res && res.outcome === 'accepted') showToast('EggLife Hub installed!', 'success');
+        state.deferredInstallPrompt = null;
+        return;
+      }
+      const isVi = state.lang === 'vi';
+      openModal(t('appModeTitle'), `
+        <div class="space-y-3 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+          <p>${isVi
+            ? 'Khi bạn đưa file <strong>egglife_hub.html</strong> lên <strong>Firebase Hosting</strong> hoặc <strong>GitHub Pages</strong> (miễn phí), bạn có thể cài nó như một ứng dụng độc lập trên laptop (không có thanh địa chỉ trình duyệt):'
+            : 'Once you host <strong>egglife_hub.html</strong> for free on <strong>Firebase Hosting</strong> or <strong>GitHub Pages</strong>, you can install it as a standalone desktop app on your laptop (no browser bar):'}</p>
+          <div class="p-3 rounded-xl bg-eggshell-50 dark:bg-slate-800/70 border border-eggshell-200 dark:border-slate-700 space-y-1.5 text-[11px]">
+            <p><strong>Chrome:</strong> ${isVi ? 'Mở link web → Nhấn menu (⋮) → <strong>Truyền, lưu và chia sẻ</strong> → <strong>Cài đặt trang dưới dạng ứng dụng</strong>.' : 'Open your live URL → Menu (⋮) → <strong>Cast, save, and share</strong> → <strong>Install page as app</strong>.'}</p>
+            <p><strong>Edge:</strong> ${isVi ? 'Mở link web → Nhấn menu (⋯) → <strong>Ứng dụng</strong> → <strong>Cài đặt trang này dưới dạng ứng dụng</strong>.' : 'Open your live URL → Menu (⋯) → <strong>Apps</strong> → <strong>Install this site as an app</strong>.'}</p>
+          </div>
+          <p class="text-[11px] text-slate-400">${isVi
+            ? 'Mẹo: Xem file hướng dẫn <strong>egglife_hosting_guide.md</strong> để triển khai miễn phí trong 3 phút.'
+            : 'Tip: Check <strong>egglife_hosting_guide.md</strong> for the 3-minute free deployment steps.'}</p>
+        </div>
+      `);
+    }
+
+    initAppMode();
+    applyGlobalUI();
+    initFirebase();
+  </script>
+</body>
+</html>
